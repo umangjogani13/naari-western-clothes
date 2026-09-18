@@ -77,6 +77,7 @@ const heroSliderSlice = createSlice({
   name: 'heroSlider',
   initialState: {
     activeSlides: [],
+    slides: [],
     adminSlides: [],
     loading: false,
     error: null,
@@ -89,11 +90,13 @@ const heroSliderSlice = createSlice({
       })
       .addCase(fetchActiveHeroSlides.fulfilled, (state, action) => {
         state.loading = false;
-        state.activeSlides = action.payload;
+        state.activeSlides = action.payload || [];
+        state.slides = action.payload || [];
       })
       .addCase(fetchActiveHeroSlides.rejected, (state, action) => {
         state.loading = false;
         state.activeSlides = [];
+        state.slides = [];
         state.error = action.payload;
       })
       .addCase(fetchAdminHeroSlides.pending, (state) => {

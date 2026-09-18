@@ -4,7 +4,13 @@ const heroSliderController = {
   // GET /api/hero-slider (Public: Active slides only)
   getActiveSlides: async (req, res) => {
     try {
-      const slides = await HeroSlide.find({ status: 'Active' })
+      const slides = await HeroSlide.find({
+        $or: [
+          { status: 'Active' },
+          { status: 'active' },
+          { status: { $exists: false } }
+        ]
+      })
         .sort({ order: 1, createdAt: 1 })
         .lean();
 

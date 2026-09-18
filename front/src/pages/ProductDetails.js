@@ -15,7 +15,8 @@ import {
   FiRefreshCw, 
   FiAward,
   FiCheck,
-  FiAlertCircle
+  FiAlertCircle,
+  FiClock
 } from 'react-icons/fi';
 import { FaStar, FaHeart } from 'react-icons/fa';
 
@@ -53,7 +54,7 @@ function ProductDetails() {
     const fetchProduct = async () => {
       try {
         setLoading(true);
-        const res = await axiosClient.get(`/products/${id}`);
+        const res = await axiosClient.get(`/products/${encodeURIComponent(id)}`);
         if (res && res.success && res.product && isMounted) {
           setProduct(res.product);
           if (res.related && Array.isArray(res.related)) {
@@ -63,6 +64,7 @@ function ProductDetails() {
           setProduct(null);
         }
       } catch (err) {
+        console.error('[ProductDetails] Failed to fetch product:', err);
         if (isMounted) {
           setProduct(null);
         }
@@ -159,10 +161,22 @@ function ProductDetails() {
   const isOutOfStock = product ? (product.status === 'Out of Stock' || (product.stock !== undefined && product.stock <= 0)) : false;
   const isLowStock = !isOutOfStock && product && product.stock !== undefined && product.stock > 0 && product.stock <= 5;
 
+  // Price & Offer Discount calculations
+  const originalPrice = product ? Number(product.oldPrice || product.price) : 0;
+  const finalPrice = product ? Number(product.discountedPrice || product.salePrice || product.price) : 0;
+  const hasDiscount = originalPrice > finalPrice || (product && (product.discount > 0 || !!product.appliedOffer));
+  const savings = Math.max(0, originalPrice - finalPrice);
+  const discountPercent = originalPrice > 0 ? Math.round((savings / originalPrice) * 100) : (product?.discount || 0);
+
   const handleAddToBag = () => {
     if (!product || isOutOfStock) return;
     dispatch(addToCart({
-      product,
+      product: {
+        ...product,
+        price: finalPrice,
+        oldPrice: originalPrice,
+        salePrice: finalPrice
+      },
       size: selectedSize,
       color: selectedColor,
       quantity
@@ -174,7 +188,12 @@ function ProductDetails() {
   const handleBuyNow = () => {
     if (!product || isOutOfStock) return;
     dispatch(addToCart({
-      product,
+      product: {
+        ...product,
+        price: finalPrice,
+        oldPrice: originalPrice,
+        salePrice: finalPrice
+      },
       size: selectedSize,
       color: selectedColor,
       quantity
@@ -352,18 +371,50 @@ function ProductDetails() {
             {product.name}
           </h1>
 
+          {/* Promotional Offer Callout Card */}
+          {product.appliedOffer && (
+            <div className="mb-4 p-3 bg-gradient-to-r from-rose-50/80 via-amber-50/40 to-orange-50/50 rounded-xl border border-rose-200/70 flex items-start gap-2.5 animate-fade-in">
+              <span className="text-base mt-0.5">🎉</span>
+              <div className="space-y-0.5 text-left">
+                <div className="flex items-center gap-2">
+                  <span className="text-xs font-bold text-gray-900">{product.appliedOffer.title}</span>
+                  <span className="text-[9px] font-bold uppercase tracking-wider bg-rose-600 text-white px-1.5 py-0.5 rounded-xs">
+                    {product.appliedOffer.badgeText}
+                  </span>
+                </div>
+                <p className="text-[11px] text-gray-600 font-medium">
+                  Save ₹{savings.toLocaleString('en-IN')} on this item with applied offer!
+                  {product.appliedOffer.maxDiscountAmount > 0 ? ` (Max cap ₹${product.appliedOffer.maxDiscountAmount})` : ''}
+                  {product.appliedOffer.minPurchaseAmount > 0 ? ` (Min order ₹${product.appliedOffer.minPurchaseAmount})` : ''}
+                </p>
+                {product.appliedOffer.endDate && (
+                  <p className="text-[10px] text-rose-700 font-semibold flex items-center gap-1 pt-0.5">
+                    <FiClock size={11} /> Valid until {new Date(product.appliedOffer.endDate).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
+                  </p>
+                )}
+              </div>
+            </div>
+          )}
+
           {/* Price blocks */}
-          <div className="flex items-center gap-3.5 mb-5">
-            <span className="text-xl md:text-2xl font-semibold text-gray-950">₹{product.price.toLocaleString()}</span>
-            {product.oldPrice && (
-              <span className="text-sm md:text-base text-gray-400 font-light line-through">
-                ₹{product.oldPrice.toLocaleString()}
-              </span>
-            )}
-            {product.discount > 0 && (
-              <span className="bg-rose-50 text-rose-600 text-[10px] md:text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-sm border border-rose-100">
-                {product.discount}% OFF
-              </span>
+          <div className="flex items-baseline gap-3 mb-5">
+            <span className="text-2xl md:text-3xl font-bold text-gray-950">
+              ₹{finalPrice.toLocaleString('en-IN')}
+            </span>
+            {hasDiscount && (
+              <>
+                <span className="text-sm md:text-base text-gray-400 font-light line-through">
+                  ₹{originalPrice.toLocaleString('en-IN')}
+                </span>
+                <span className="bg-rose-50 text-rose-600 text-[10px] md:text-xs font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm border border-rose-100">
+                  {discountPercent}% OFF
+                </span>
+                {savings > 0 && (
+                  <span className="text-[11px] text-emerald-700 font-semibold">
+                    (You save ₹{savings.toLocaleString('en-IN')})
+                  </span>
+                )}
+              </>
             )}
           </div>
 
@@ -687,7 +738,16 @@ function ProductDetails() {
                 <h3 className="text-xs sm:text-sm font-medium tracking-wide text-gray-900 group-hover:text-rose-600 transition-colors duration-200 mb-1">
                   {p.name}
                 </h3>
-                <span className="text-xs sm:text-sm font-semibold text-gray-950">₹{p.price.toLocaleString()}</span>
+                <div className="flex items-center gap-2">
+                  <span className="text-xs sm:text-sm font-semibold text-gray-950">
+                    ₹{Number(p.discountedPrice || p.salePrice || p.price || 0).toLocaleString('en-IN')}
+                  </span>
+                  {(p.discountedPrice || p.salePrice) && (p.discountedPrice || p.salePrice) < p.price && (
+                    <span className="text-[11px] text-gray-400 line-through">
+                      ₹{Number(p.price || 0).toLocaleString('en-IN')}
+                    </span>
+                  )}
+                </div>
               </div>
             </Link>
           ))}

@@ -21,6 +21,12 @@ const productSchema = new mongoose.Schema({
     unique: true,
     sparse: true
   },
+  slug: {
+    type: String,
+    trim: true,
+    index: true,
+    sparse: true
+  },
   category: {
     type: String,
     required: [true, 'Category is required'],

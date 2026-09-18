@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useLocation, Link } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { adminLogin, clearAuthError } from '../store/slices/authSlice';
-import { FiLock, FiMail, FiEye, FiEyeOff, FiShield, FiArrowLeft,FiCheckCircle,FiAlertCircle } from 'react-icons/fi';
+import { FiLock, FiMail, FiEye, FiEyeOff, FiShield, FiArrowLeft, FiAlertCircle } from 'react-icons/fi';
 
 const ALLOWED_ADMIN_ROLES = ['Admin', 'Super Admin', 'Manager', 'Editor'];
 
@@ -49,11 +49,6 @@ function AdminLogin() {
     }
   };
 
-  const handleAutofillDemo = () => {
-    setEmail('admin@naari.in');
-    setPassword('Admin@123');
-  };
-
   return (
     <div className="min-h-screen bg-[#F7F4EF] flex flex-col justify-between select-none font-sans text-left relative overflow-hidden">
       
@@ -92,28 +87,6 @@ function AdminLogin() {
             <p className="text-[11px] text-gray-400 font-light tracking-widest uppercase mt-1">
               Management & Control Center
             </p>
-          </div>
-
-          {/* Quick Demo Credentials Autofill Helper */}
-          <div 
-            onClick={handleAutofillDemo}
-            className="mb-6 p-3 bg-[#FAF6F0]/60 hover:bg-[#FAF6F0] border border-[#ECD9CB]/50 rounded-sm cursor-pointer transition-colors group flex items-center justify-between"
-            title="Click to autofill administrator credentials"
-          >
-            <div className="flex items-center gap-2.5">
-              <FiCheckCircle className="w-4 h-4 text-[#8C6239]" />
-              <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-800 block">
-                  Quick Admin Access
-                </span>
-                <span className="text-[9px] text-gray-500 font-mono">
-                  admin@naari.in · Admin@123
-                </span>
-              </div>
-            </div>
-            <span className="text-[9px] font-bold uppercase tracking-wider text-[#8C6239] group-hover:underline">
-              Auto-fill →
-            </span>
           </div>
 
           {/* Error Banner */}

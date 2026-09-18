@@ -206,7 +206,12 @@ function Cart() {
 
                       {/* Unit Price (2 cols) */}
                       <div className="col-span-2 text-center text-xs font-semibold text-gray-900 hidden md:block">
-                        ₹{Number(item.price || 0).toLocaleString('en-IN')}
+                        <div>₹{Number(item.price || 0).toLocaleString('en-IN')}</div>
+                        {item.oldPrice && Number(item.oldPrice) > Number(item.price) && (
+                          <div className="text-[10px] text-gray-400 line-through font-light">
+                            ₹{Number(item.oldPrice).toLocaleString('en-IN')}
+                          </div>
+                        )}
                       </div>
 
                       {/* Quantity Stepper (2 cols) */}

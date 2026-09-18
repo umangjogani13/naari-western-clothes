@@ -4,6 +4,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { fetchProducts } from '../store/slices/productSlice';
 import { fetchCategories } from '../store/slices/categorySlice';
 import { toggleWishlist } from '../store/slices/wishlistSlice';
+import { fetchActiveOffers } from '../store/slices/offerSlice';
 import { 
   FiHeart, 
   FiX, 
@@ -29,15 +30,17 @@ function Shop() {
   const [searchParams, setSearchParams] = useSearchParams();
   const dispatch = useDispatch();
 
-  // Redux Products & Categories State
+  // Redux Products, Categories & Offers State
   const { items: products = [] } = useSelector((state) => state.products || {});
   const { items: categoriesList = [] } = useSelector((state) => state.categories || {});
   const { items: wishlistItems = [] } = useSelector((state) => state.wishlist || {});
+  const { activeOffers = [] } = useSelector((state) => state.offers || {});
 
-  // Fetch products & categories from Redux thunks
+  // Fetch products, categories & active offers from Redux thunks
   useEffect(() => {
     dispatch(fetchProducts());
     dispatch(fetchCategories());
+    dispatch(fetchActiveOffers());
   }, [dispatch]);
 
   // Filter States
@@ -497,6 +500,30 @@ function Shop() {
             </div>
           )}
 
+          {/* Active Offers Promotion Ribbon */}
+          {activeOffers.length > 0 && (
+            <div className="mb-6 p-3 sm:p-4 bg-gradient-to-r from-[#FAF4EE] via-white to-rose-50/50 rounded-xl border border-[#EAE3DC] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 animate-fade-in shadow-2xs">
+              <div className="flex items-center gap-2.5">
+                <span className="text-xl">🎉</span>
+                <div className="text-left">
+                  <p className="text-xs font-bold text-gray-900">
+                    Live Deal: {activeOffers[0]?.title}
+                  </p>
+                  <p className="text-[11px] text-gray-500 font-light">
+                    {activeOffers[0]?.description || 'Discounts automatically calculated on eligible items.'}
+                  </p>
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-auto">
+                {activeOffers.slice(0, 2).map((o) => (
+                  <span key={o._id} className="text-[9px] font-bold uppercase tracking-wider bg-rose-600 text-white px-2 py-0.5 rounded-xs shadow-2xs">
+                    {o.badgeText || (o.discountType === 'percentage' ? `${o.discountValue}% OFF` : `₹${o.discountValue} OFF`)}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
           {/* Product Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-x-6 gap-y-10">
             {paginatedProducts.map(product => {
@@ -522,6 +549,13 @@ function Shop() {
               const activeColorName = productSelectedColor[productId] || colorsList[0]?.name;
               const displayImage = product.image || (product.images && product.images[0]) || '';
               
+              // Calculate final discounted price and offer details
+              const finalPrice = Number(product.discountedPrice || product.salePrice || product.price);
+              const originalPrice = Number(product.oldPrice || product.price);
+              const hasDiscount = originalPrice > finalPrice || product.discount > 0 || !!product.appliedOffer;
+              const savings = Math.max(0, originalPrice - finalPrice);
+              const discountPercent = originalPrice > 0 ? Math.round((savings / originalPrice) * 100) : (product.discount || 0);
+
               return (
                 <div key={productId} className="group flex flex-col animate-fade-in">
                   {/* Image Container with overlays */}
@@ -534,10 +568,10 @@ function Shop() {
                       />
                     </Link>
                     
-                    {/* Discount Badge */}
-                    {product.discount > 0 && (
-                      <span className="absolute top-3 left-3 bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-sm">
-                        -{product.discount}%
+                    {/* Offer / Discount Badge */}
+                    {hasDiscount && (
+                      <span className="absolute top-3 left-3 bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs shadow-xs">
+                        {product.appliedOffer?.badgeText || `-${discountPercent}%`}
                       </span>
                     )}
 
@@ -575,11 +609,18 @@ function Shop() {
                     </h3>
                     
                     <div className="flex items-baseline gap-2 mb-2">
-                      <span className="text-xs sm:text-sm font-semibold text-gray-950">₹{Number(product.price).toLocaleString()}</span>
-                      {(product.oldPrice || product.discount > 0) && (
-                        <span className="text-[10px] sm:text-xs text-gray-400 font-light line-through">
-                          ₹{(product.oldPrice || Math.round(product.price / (1 - (product.discount || 10) / 100))).toLocaleString()}
-                        </span>
+                      <span className="text-xs sm:text-sm font-bold text-gray-950">
+                        ₹{finalPrice.toLocaleString('en-IN')}
+                      </span>
+                      {hasDiscount && (
+                        <>
+                          <span className="text-[10px] sm:text-xs text-gray-400 font-light line-through">
+                            ₹{originalPrice.toLocaleString('en-IN')}
+                          </span>
+                          <span className="text-[10px] font-bold text-rose-600">
+                            -{discountPercent}%
+                          </span>
+                        </>
                       )}
                     </div>
 

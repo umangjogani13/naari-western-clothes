@@ -17,6 +17,7 @@ import authReducer from './slices/authSlice';
 import cartReducer from './slices/cartSlice';
 import wishlistReducer from './slices/wishlistSlice';
 import notificationReducer from './slices/notificationSlice';
+import offerReducer from './slices/offerSlice';
 
 export const store = configureStore({
   reducer: {
@@ -27,6 +28,7 @@ export const store = configureStore({
     products: productReducer,
     categories: categoryReducer,
     heroSlider: heroSliderReducer,
+    offers: offerReducer,
     banners: bannerReducer,
     blog: blogReducer,
     reviews: reviewReducer,

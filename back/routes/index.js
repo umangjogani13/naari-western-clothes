@@ -21,6 +21,7 @@ const couponController = require('../controllers/couponController');
 const customerController = require('../controllers/customerController');
 const dashboardController = require('../controllers/dashboardController');
 const notificationController = require('../controllers/notificationController');
+const offerController = require('../controllers/offerController');
 
 // ==========================================
 // 1. HEALTH CHECK
@@ -237,5 +238,21 @@ router.patch('/notifications/:id/read', notificationController.markAsRead);
 router.patch('/notifications/:id/toggle', notificationController.toggleReadStatus);
 router.delete('/notifications/:id', notificationController.deleteNotification);
 router.delete('/notifications', notificationController.clearAllNotifications);
+
+// ==========================================
+// 18. PRODUCT OFFER & DISCOUNT ROUTES
+// ==========================================
+// Public
+router.get('/offers', offerController.getActiveOffers);
+router.get('/offers/:id', offerController.getOfferById);
+router.post('/offers/calculate', offerController.calculateOfferDiscount);
+
+// Admin
+router.get('/offers/admin/all', offerController.getAllOffersAdmin);
+router.post('/offers', offerController.createOffer);
+router.put('/offers/:id', offerController.updateOffer);
+router.delete('/offers/:id', offerController.deleteOffer);
+router.patch('/offers/:id/status', offerController.toggleOfferStatus);
+router.post('/offers/apply-to-catalog', offerController.applyOffersToCatalog);
 
 module.exports = router;

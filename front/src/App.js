@@ -27,6 +27,7 @@ import AdminProducts from './admin/Products';
 import AdminCustomers from './admin/Customers';
 import AdminCategories from './admin/Categories';
 import AdminCoupons from './admin/Coupons';
+import AdminOffers from './admin/Offers';
 import AdminReviews from './admin/Reviews';
 import AdminInventory from './admin/Inventory';
 import AdminBlog from './admin/Blog';
@@ -96,6 +97,7 @@ function App() {
         <Route path="/admin/customers" element={<AdminCustomers />} />
         <Route path="/admin/categories" element={<AdminCategories />} />
         <Route path="/admin/coupons" element={<AdminCoupons />} />
+        <Route path="/admin/offers" element={<AdminOffers />} />
         <Route path="/admin/reviews" element={<AdminReviews />} />
         <Route path="/admin/inventory" element={<AdminInventory />} />
         <Route path="/admin/blog" element={<AdminBlog />} />

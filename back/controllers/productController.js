@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Product = require('../models/productModel');
+const Offer = require('../models/offerModel');
+const { calculateBestDiscount } = require('./offerController');
 
 const productController = {
   // GET /api/products (Public listing with filtering, search & sorting)
@@ -74,10 +76,36 @@ const productController = {
 
       const products = await query.lean();
 
+      // Retrieve currently active offers to apply dynamic discount calculation
+      const now = new Date();
+      const activeOffers = await Offer.find({
+        status: 'Active',
+        $and: [
+          { $or: [{ startDate: null }, { startDate: { $lte: now } }] },
+          { $or: [{ endDate: null }, { endDate: { $gte: now } }] }
+        ]
+      }).lean();
+
+      const enrichedProducts = products.map((prod) => {
+        const discountResult = calculateBestDiscount(prod, activeOffers);
+        return {
+          ...prod,
+          discountedPrice: discountResult.discountedPrice,
+          effectivePrice: discountResult.discountedPrice,
+          savings: discountResult.savings,
+          appliedOffer: discountResult.appliedOffer,
+          ...(discountResult.appliedOffer ? {
+            salePrice: discountResult.discountedPrice,
+            oldPrice: prod.price,
+            discount: discountResult.effectiveDiscount
+          } : {})
+        };
+      });
+
       res.json({
         success: true,
-        count: products.length,
-        products
+        count: enrichedProducts.length,
+        products: enrichedProducts
       });
     } catch (error) {
       console.error('[Product getProducts error]:', error.message);
@@ -138,42 +166,105 @@ const productController = {
     }
   },
 
-  // GET /api/products/:id (Get single product by _id, numeric id, or sku)
+  // GET /api/products/:id (Get single product by _id, numeric id, sku, or slug)
   getProductById: async (req, res) => {
     try {
       const { id } = req.params;
       let product = null;
 
-      // Check if valid Mongo ObjectId
+      // 1. Check if valid Mongo ObjectId
       if (mongoose.Types.ObjectId.isValid(id)) {
         product = await Product.findById(id).lean();
       }
 
-      // Check if numeric id
+      // 2. Check if numeric id
       if (!product && !isNaN(id)) {
         product = await Product.findOne({ id: Number(id) }).lean();
       }
 
-      // If still not found, check by SKU
+      // 3. Check by SKU
       if (!product) {
         product = await Product.findOne({ sku: id.toUpperCase() }).lean();
+      }
+
+      // 4. Check by explicit slug
+      if (!product) {
+        product = await Product.findOne({ slug: id.toLowerCase() }).lean();
+      }
+
+      // 5. Check by slug pattern matched against product name
+      if (!product) {
+        const namePattern = id.replace(/[-_]/g, '[ -_]');
+        product = await Product.findOne({
+          name: { $regex: new RegExp(`^${namePattern}$`, 'i') }
+        }).lean();
       }
 
       if (!product) {
         return res.status(404).json({ success: false, message: 'Product not found' });
       }
 
-      // Fetch related products from same category
-      const related = await Product.find({
+      // Retrieve related products in same category (or other active items if few)
+      let related = await Product.find({
         _id: { $ne: product._id },
         category: product.category,
         status: 'Active'
       }).limit(4).lean();
 
+      if (related.length < 4) {
+        const additional = await Product.find({
+          _id: { $ne: product._id, $nin: related.map(r => r._id) },
+          status: 'Active'
+        }).limit(4 - related.length).lean();
+        related = [...related, ...additional];
+      }
+
+      // Retrieve active offers for dynamic discount calculation
+      const now = new Date();
+      const activeOffers = await Offer.find({
+        status: 'Active',
+        $and: [
+          { $or: [{ startDate: null }, { startDate: { $lte: now } }] },
+          { $or: [{ endDate: null }, { endDate: { $gte: now } }] }
+        ]
+      }).lean();
+
+      const discountResult = calculateBestDiscount(product, activeOffers);
+      const enrichedProduct = {
+        ...product,
+        slug: product.slug || product.name?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+        discountedPrice: discountResult.discountedPrice,
+        effectivePrice: discountResult.discountedPrice,
+        savings: discountResult.savings,
+        appliedOffer: discountResult.appliedOffer,
+        ...(discountResult.appliedOffer ? {
+          salePrice: discountResult.discountedPrice,
+          oldPrice: product.price,
+          discount: discountResult.effectiveDiscount
+        } : {})
+      };
+
+      const enrichedRelated = related.map((rel) => {
+        const relDiscount = calculateBestDiscount(rel, activeOffers);
+        return {
+          ...rel,
+          slug: rel.slug || rel.name?.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, ''),
+          discountedPrice: relDiscount.discountedPrice,
+          effectivePrice: relDiscount.discountedPrice,
+          savings: relDiscount.savings,
+          appliedOffer: relDiscount.appliedOffer,
+          ...(relDiscount.appliedOffer ? {
+            salePrice: relDiscount.discountedPrice,
+            oldPrice: rel.price,
+            discount: relDiscount.effectiveDiscount
+          } : {})
+        };
+      });
+
       res.json({
         success: true,
-        product,
-        related
+        product: enrichedProduct,
+        related: enrichedRelated
       });
     } catch (error) {
       console.error('[Product getProductById error]:', error.message);

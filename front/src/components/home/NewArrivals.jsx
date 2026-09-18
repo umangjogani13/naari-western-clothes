@@ -112,6 +112,17 @@ function NewArrivals({ products = [], loading = false }) {
                         />
                       </Link>
                       
+                      {/* Offer / Sale Badge */}
+                      {product.appliedOffer?.badgeText ? (
+                        <span className="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs shadow-xs">
+                          {product.appliedOffer.badgeText}
+                        </span>
+                      ) : product.salePrice && product.salePrice < product.price ? (
+                        <span className="absolute top-2.5 left-2.5 bg-rose-600 text-white text-[9px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-xs shadow-xs">
+                          SALE
+                        </span>
+                      ) : null}
+
                       {/* Wishlist Button */}
                       <button 
                         onClick={() => toggleFavorite(product)}
