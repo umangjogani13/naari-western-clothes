@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 import { 
   FaInstagram, 
   FaFacebookF, 
@@ -11,13 +12,34 @@ import { RiVisaLine, RiMastercardLine } from 'react-icons/ri';
 import { SiAmericanexpress } from 'react-icons/si';
 
 function Footer() {
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await axiosClient.get('/settings');
+        if (res && res.success && res.settings) {
+          setSettings(res.settings);
+        }
+      } catch (err) {
+        console.warn('Footer settings offline:', err.message);
+      }
+    };
+    fetchSettings();
+  }, []);
+
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  const storeName = settings?.storeName || 'LAVÉRA';
+  const supportEmail = settings?.supportEmail || 'hello@lavera.com';
+  const supportPhone = settings?.supportPhone || '+91 98765 43210';
+  const workingHours = settings?.workingHours || 'Mon - Sat: 10AM - 7PM';
+
   return (
     <footer className="w-full bg-[#f9f9f9] border-t border-gray-100 pt-16 pb-8 font-sans">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4">
         
         {/* Footer Top Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-gray-200/60">
@@ -25,7 +47,7 @@ function Footer() {
           {/* Brand Info (4 Columns on Desktop) */}
           <div className="lg:col-span-4 flex flex-col space-y-6">
             <h2 className="font-serif text-3xl font-semibold tracking-[0.2em] text-gray-900 uppercase">
-              LAVÉRA
+              {storeName}
             </h2>
             <p className="text-sm font-light text-gray-500 max-w-sm leading-relaxed">
               Elevated everyday style for the modern woman.
@@ -54,12 +76,12 @@ function Footer() {
                 SHOP
               </h3>
               <ul className="space-y-2.5">
-                <li><a href="#new-arrivals" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">New Arrivals</a></li>
-                <li><a href="#dresses" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Dresses</a></li>
-                <li><a href="#tops" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Tops</a></li>
-                <li><a href="#bottoms" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Bottoms</a></li>
-                <li><a href="#co-ords" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Co-ords</a></li>
-                <li><a href="#sale" className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors duration-200">Sale</a></li>
+                <li><Link to="/shop" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">New Arrivals</Link></li>
+                <li><Link to="/category/dresses" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Dresses</Link></li>
+                <li><Link to="/category/tops" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Tops</Link></li>
+                <li><Link to="/category/bottoms" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Bottoms</Link></li>
+                <li><Link to="/category/co-ords" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Co-ords</Link></li>
+                <li><Link to="/shop?sale=true" className="text-xs font-semibold text-rose-600 hover:text-rose-700 transition-colors duration-200">Sale</Link></li>
               </ul>
             </div>
 
@@ -72,9 +94,8 @@ function Footer() {
                 <li><Link to="/contact" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Contact Us</Link></li>
                 <li><Link to="/shipping-policy" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Shipping</Link></li>
                 <li><Link to="/return-policy" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Returns</Link></li>
-                <li><a href="#size-guide" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Size Guide</a></li>
                 <li><Link to="/faqs" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">FAQs</Link></li>
-                <li><a href="#track-order" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Track Order</a></li>
+                <li><Link to="/account" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Track Order</Link></li>
               </ul>
             </div>
 
@@ -85,10 +106,8 @@ function Footer() {
               </h3>
               <ul className="space-y-2.5">
                 <li><Link to="/about" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Our Story</Link></li>
-                <li><a href="#careers" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Careers</a></li>
-                <li><a href="#sustainability" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Sustainability</a></li>
-                <li><a href="#press" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Press</a></li>
-                <li><a href="#locator" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Store Locator</a></li>
+                <li><Link to="/about" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Values & Mission</Link></li>
+                <li><Link to="/contact" className="text-xs font-light text-gray-500 hover:text-black transition-colors duration-200">Store Locator</Link></li>
               </ul>
             </div>
           </div>
@@ -102,15 +121,15 @@ function Footer() {
               </h3>
               <ul className="space-y-2">
                 <li>
-                  <a href="mailto:hello@lavera.com" className="text-xs font-light text-gray-500 hover:text-black transition-colors">
-                    hello@lavera.com
+                  <a href={`mailto:${supportEmail}`} className="text-xs font-light text-gray-500 hover:text-black transition-colors">
+                    {supportEmail}
                   </a>
                 </li>
                 <li className="text-xs font-light text-gray-500">
-                  +91 98765 43210
+                  {supportPhone}
                 </li>
                 <li className="text-xs font-light text-gray-400 leading-normal">
-                  We're available Mon - Sat<br />10AM - 7PM
+                  {workingHours}
                 </li>
               </ul>
             </div>
@@ -135,7 +154,7 @@ function Footer() {
         {/* Footer Bottom Bar */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4">
           <p className="text-[11px] font-light text-gray-400 tracking-wider">
-            © 2026 LAVÉRA. All Rights Reserved.
+            © {new Date().getFullYear()} {storeName}. All Rights Reserved.
           </p>
 
           {/* Payment Methods */}

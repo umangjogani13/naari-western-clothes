@@ -45,11 +45,12 @@ const Settings = () => {
   ]);
 
   useEffect(() => {
-    const fetchNewsletter = async () => {
+    const fetchAllSettings = async () => {
       try {
-        const [settingsRes, subsRes] = await Promise.all([
-          axiosClient.get('/newsletter/settings'),
-          axiosClient.get('/newsletter/subscribers')
+        const [settingsRes, subsRes, storeRes] = await Promise.all([
+          axiosClient.get('/newsletter/settings').catch(() => null),
+          axiosClient.get('/newsletter/subscribers').catch(() => null),
+          axiosClient.get('/settings').catch(() => null)
         ]);
         if (settingsRes && settingsRes.success && settingsRes.settings) {
           setNewsletterSettings(settingsRes.settings);
@@ -57,17 +58,36 @@ const Settings = () => {
         if (subsRes && subsRes.success && subsRes.subscribers) {
           setSubscribers(subsRes.subscribers);
         }
+        if (storeRes && storeRes.success && storeRes.settings) {
+          const s = storeRes.settings;
+          if (s.storeName) setStoreName(s.storeName);
+          if (s.storeDomain) setStoreDomain(s.storeDomain);
+          if (s.supportEmail) setSupportEmail(s.supportEmail);
+          if (s.currency) setCurrency(s.currency);
+          if (s.gateways) setGateways(s.gateways);
+        }
       } catch (err) {
-        console.warn('Newsletter API offline:', err.message);
+        console.warn('Settings API offline:', err.message);
       }
     };
-    fetchNewsletter();
+    fetchAllSettings();
   }, []);
 
-  const handleSave = (e) => {
+  const handleSave = async (e) => {
     e.preventDefault();
-    setSaveSuccess(true);
-    setTimeout(() => setSaveSuccess(false), 2500);
+    try {
+      await axiosClient.put('/settings', {
+        storeName,
+        storeDomain,
+        supportEmail,
+        currency,
+        gateways
+      });
+      setSaveSuccess(true);
+      setTimeout(() => setSaveSuccess(false), 2500);
+    } catch (err) {
+      alert('Failed to save store settings');
+    }
   };
 
   const handleSaveNewsletter = async (e) => {

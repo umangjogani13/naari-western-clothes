@@ -29,8 +29,8 @@ const Inventory = () => {
       realId: p._id,
       name: p.name || 'Product',
       sku: p.sku || `LV-${(p.category || 'GEN').substring(0, 3).toUpperCase()}-${String(idx + 1).padStart(2, '0')}`,
-      stock: p.stock !== undefined ? p.stock : 10,
-      alertLimit: p.lowStockAlert || p.alertLimit || 10,
+      stock: p.stock !== undefined ? Number(p.stock) : 0,
+      alertLimit: p.lowStockAlert || p.alertLimit || 5,
       image: p.image || (p.images && p.images[0]) || ''
     }));
   }, [rawProducts]);

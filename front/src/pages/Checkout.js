@@ -192,7 +192,7 @@ function Checkout() {
   // If cart is completely empty, show empty state
   if (cartItems.length === 0) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 font-sans min-h-[600px] flex flex-col items-center justify-center text-center">
+      <div className="container mx-auto px-4 py-16 font-sans min-h-[600px] flex flex-col items-center justify-center text-center">
         <div className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 mx-auto mb-6 border border-gray-100">
           <FiShoppingBag className="w-8 h-8" />
         </div>
@@ -221,7 +221,7 @@ function Checkout() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[900px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[900px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">

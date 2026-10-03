@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 import { 
   FiPlus, 
   FiMinus, 
@@ -10,54 +11,33 @@ import {
   FiHeart
 } from 'react-icons/fi';
 
-const FAQS_LIST = [
-  {
-    question: "HOW CAN I PLACE AN ORDER?",
-    answer: "You can place an order by adding items to your cart and proceeding to checkout. Fill in your details, choose a payment method and confirm your order."
-  },
-  {
-    question: "WHAT PAYMENT METHODS DO YOU ACCEPT?",
-    answer: "We accept all major credit cards, debit cards, UPI, and popular mobile wallets for a secure and seamless payment experience."
-  },
-  {
-    question: "HOW LONG WILL IT TAKE TO DELIVER MY ORDER?",
-    answer: "Standard delivery takes 3-5 business days for major cities and 5-7 business days for other locations. You will receive a tracking link once your order ships."
-  },
-  {
-    question: "CAN I TRACK MY ORDER?",
-    answer: "Yes, once your order is shipped, we will send you an email and SMS with a tracking number and a link to track your shipment in real-time."
-  },
-  {
-    question: "WHAT IS YOUR RETURN POLICY?",
-    answer: "We offer a 7-day hassle-free return policy. Items must be in their original packaging, unused, and with all tags attached to be eligible for returns."
-  },
-  {
-    question: "HOW CAN I RETURN AN ITEM?",
-    answer: "You can initiate a return from the \"My Orders\" section of your account page or by reaching out to our support team at hello@lavera.com."
-  },
-  {
-    question: "WHEN WILL I GET MY REFUND?",
-    answer: "Once we receive and inspect your returned item, we will process your refund within 2-3 business days. The amount will be credited back to your original payment mode."
-  },
-  {
-    question: "DO YOU OFFER INTERNATIONAL SHIPPING?",
-    answer: "Currently, we only ship within India. We are working on expanding our services to international locations soon."
-  },
-  {
-    question: "HOW CAN I CONTACT CUSTOMER SUPPORT?",
-    answer: "You can reach our customer support team via email at hello@lavera.com or by calling us at +91 98765 43210 (Mon - Sat, 10 AM - 7 PM)."
-  }
-];
-
 function Faqs() {
+  const [faqs, setFaqs] = useState([]);
   const [activeIndex, setActiveIndex] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchFaqs = async () => {
+      try {
+        const res = await axiosClient.get('/faqs');
+        if (res && res.success && Array.isArray(res.faqs)) {
+          setFaqs(res.faqs);
+        }
+      } catch (err) {
+        console.warn('Failed to fetch FAQs:', err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchFaqs();
+  }, []);
 
   const toggleAccordion = (index) => {
     setActiveIndex(activeIndex === index ? null : index);
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[900px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[900px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -94,14 +74,19 @@ function Faqs() {
 
       {/* Accordion list */}
       <div className="max-w-3xl mx-auto my-16 divide-y divide-gray-100">
-        {FAQS_LIST.map((faq, index) => {
-          const isOpen = activeIndex === index;
-          return (
-            <div key={index} className="py-5 text-left">
-              <button
-                onClick={() => toggleAccordion(index)}
-                className="w-full flex justify-between items-center text-xs sm:text-xs font-bold uppercase tracking-widest text-gray-900 focus:outline-none py-1 group"
-              >
+        {loading ? (
+          <div className="py-12 text-center text-xs text-gray-400">Loading FAQs...</div>
+        ) : faqs.length === 0 ? (
+          <div className="py-12 text-center text-xs text-gray-400">No FAQs available at the moment.</div>
+        ) : (
+          faqs.map((faq, index) => {
+            const isOpen = activeIndex === index;
+            return (
+              <div key={faq._id || index} className="py-5 text-left">
+                <button
+                  onClick={() => toggleAccordion(index)}
+                  className="w-full flex justify-between items-center text-xs sm:text-xs font-bold uppercase tracking-widest text-gray-900 focus:outline-none py-1 group"
+                >
                 <span className="group-hover:text-rose-600 transition-colors">{faq.question}</span>
                 <span className="text-gray-400 group-hover:text-black transition-colors ml-4 flex-shrink-0">
                   {isOpen ? <FiMinus className="w-3.5 h-3.5" /> : <FiPlus className="w-3.5 h-3.5" />}
@@ -120,7 +105,7 @@ function Faqs() {
               </div>
             </div>
           );
-        })}
+        }))}
       </div>
 
       {/* Still Have Questions Box Widget */}

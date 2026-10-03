@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 import { 
   FiMapPin, 
   FiMail, 
@@ -10,6 +11,8 @@ import {
 } from 'react-icons/fi';
 
 function Contact() {
+  const [settings, setSettings] = useState(null);
+
   // Form states
   const [formData, setFormData] = useState({
     name: '',
@@ -19,34 +22,69 @@ function Contact() {
     message: ''
   });
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    const fetchSettings = async () => {
+      try {
+        const res = await axiosClient.get('/settings');
+        if (res && res.success && res.settings) {
+          setSettings(res.settings);
+        }
+      } catch (err) {
+        console.warn('Failed to fetch contact settings:', err.message);
+      }
+    };
+    fetchSettings();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData(prev => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
       setError('Please fill in all required fields marked with *');
       return;
     }
     setError('');
-    setIsSubmitted(true);
-    // Reset form fields
-    setFormData({
-      name: '',
-      email: '',
-      phone: '',
-      subject: 'Customer Support',
-      message: ''
-    });
-    setTimeout(() => setIsSubmitted(false), 6000);
+    setSubmitting(true);
+
+    try {
+      // Create inquiry notification on the backend
+      await axiosClient.post('/notifications', {
+        title: `Customer Message: ${formData.subject || 'Support'}`,
+        message: `${formData.name} (${formData.email}${formData.phone ? `, ${formData.phone}` : ''}): "${formData.message}"`,
+        type: 'customer',
+        priority: 'medium',
+        link: '/admin/notifications'
+      });
+      setIsSubmitted(true);
+      setFormData({
+        name: '',
+        email: '',
+        phone: '',
+        subject: 'Customer Support',
+        message: ''
+      });
+      setTimeout(() => setIsSubmitted(false), 6000);
+    } catch (err) {
+      setError('Failed to send message. Please try again.');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
+  const officeAddress = settings?.officeAddress || 'Lavéra Fashion Pvt. Ltd., Surat, Gujarat, India - 395007';
+  const supportEmail = settings?.supportEmail || 'hello@lavera.com';
+  const supportPhone = settings?.supportPhone || '+91 98765 43210';
+  const workingHours = settings?.workingHours || 'Mon - Sat: 10:00 AM - 7:00 PM IST';
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[850px]">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[850px]">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -78,8 +116,7 @@ function Contact() {
               <FiMapPin className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-gray-900 block mb-1">Our Office</span>
-                Lavéra Fashion Pvt. Ltd.<br />
-                Surat, Gujarat, India - 395007
+                {officeAddress}
               </div>
             </div>
 
@@ -88,7 +125,7 @@ function Contact() {
               <FiMail className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-gray-900 block mb-1">Email Us</span>
-                <a href="mailto:hello@lavera.com" className="hover:text-black transition-colors">hello@lavera.com</a>
+                <a href={`mailto:${supportEmail}`} className="hover:text-black transition-colors">{supportEmail}</a>
               </div>
             </div>
 
@@ -97,7 +134,7 @@ function Contact() {
               <FiPhone className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-gray-900 block mb-1">Call Us</span>
-                <a href="tel:+919876543210" className="hover:text-black transition-colors">+91 98765 43210</a>
+                <a href={`tel:${supportPhone.replace(/\s+/g, '')}`} className="hover:text-black transition-colors">{supportPhone}</a>
               </div>
             </div>
 
@@ -106,7 +143,7 @@ function Contact() {
               <FiClock className="w-5 h-5 text-gray-500 flex-shrink-0 mt-0.5" />
               <div>
                 <span className="font-semibold text-gray-900 block mb-1">Working Hours</span>
-                Mon - Sat: 10:00 AM - 7:00 PM
+                {workingHours}
               </div>
             </div>
           </div>
@@ -228,9 +265,10 @@ function Contact() {
             {/* Submit Button */}
             <button
               type="submit"
-              className="w-full bg-black hover:bg-rose-600 text-white text-xs font-bold tracking-[0.2em] uppercase py-4 rounded-sm shadow-md transition-all active:scale-[0.98] duration-300"
+              disabled={submitting}
+              className="w-full bg-black hover:bg-rose-600 disabled:bg-gray-400 text-white text-xs font-bold tracking-[0.2em] uppercase py-4 rounded-sm shadow-md transition-all active:scale-[0.98] duration-300 cursor-pointer disabled:cursor-not-allowed"
             >
-              Send Message
+              {submitting ? 'Sending Message...' : 'Send Message'}
             </button>
           </form>
         </div>

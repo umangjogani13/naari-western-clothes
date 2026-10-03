@@ -2,6 +2,9 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { logoutUser } from '../store/slices/authSlice';
+import { fetchCategories } from '../store/slices/categorySlice';
+import { fetchActiveOffers } from '../store/slices/offerSlice';
+import axiosClient from '../api/axiosClient';
 import { 
   FiSearch, 
   FiHeart, 
@@ -16,14 +19,8 @@ import {
   FiChevronDown
 } from 'react-icons/fi';
 
-const ANNOUNCEMENTS = [
-  "FREE SHIPPING ON ORDERS ABOVE ₹999 | EASY 7-DAY RETURNS",
-  "NEW SEASON COLLECTION IS NOW LIVE | SHOP THE LATEST",
-  "EXTRA 10% OFF ON YOUR FIRST ORDER | USE CODE: NAARI10",
-  "FREE SHIPPING ON ALL PREPAID ORDERS"
-];
-
 function Header() {
+  const [announcements, setAnnouncements] = useState([]);
   const [announcementIndex, setAnnouncementIndex] = useState(0);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSearchOpen, setIsSearchOpen] = useState(false);
@@ -38,9 +35,65 @@ function Header() {
   const { user, isAuthenticated } = useSelector((state) => state.auth || {});
   const { items: cartItems = [] } = useSelector((state) => state.cart || {});
   const { items: wishlistItems = [] } = useSelector((state) => state.wishlist || {});
+  const { items: rawCategories = [] } = useSelector((state) => state.categories || {});
+  const { activeOffers = [] } = useSelector((state) => state.offers || {});
 
   const totalCartCount = cartItems.reduce((acc, it) => acc + (Number(it.quantity) || 1), 0);
   const totalWishlistCount = wishlistItems.length;
+
+  // Load dynamic categories & offers from backend
+  useEffect(() => {
+    dispatch(fetchCategories());
+    dispatch(fetchActiveOffers());
+  }, [dispatch]);
+
+  // Load announcements dynamically from backend settings and offers
+  useEffect(() => {
+    const loadAnnouncements = async () => {
+      try {
+        const res = await axiosClient.get('/settings');
+        let list = [];
+        if (res && res.success && res.settings?.announcements?.length > 0) {
+          list = [...res.settings.announcements];
+        }
+        if (activeOffers && activeOffers.length > 0) {
+          activeOffers.forEach(o => {
+            if (o.name && o.code) {
+              list.push(`${o.name.toUpperCase()} | USE CODE: ${o.code.toUpperCase()}`);
+            }
+          });
+        }
+        if (list.length === 0) {
+          list = ['FREE SHIPPING ON ORDERS ABOVE ₹999 | EASY 7-DAY RETURNS'];
+        }
+        setAnnouncements(list);
+      } catch (err) {
+        setAnnouncements(['FREE SHIPPING ON ORDERS ABOVE ₹999 | EASY 7-DAY RETURNS']);
+      }
+    };
+    loadAnnouncements();
+  }, [activeOffers]);
+
+  // Dynamically build nav links from backend categories
+  const navLinks = React.useMemo(() => {
+    const links = [
+      { name: 'New In', href: '/shop', isSale: false }
+    ];
+    if (Array.isArray(rawCategories) && rawCategories.length > 0) {
+      rawCategories
+        .filter(c => c.status === 'Active' || !c.status)
+        .slice(0, 5)
+        .forEach(cat => {
+          links.push({
+            name: cat.name,
+            href: `/category/${cat.slug || cat.name.toLowerCase().replace(/\s+/g, '-')}`,
+            isSale: false
+          });
+        });
+    }
+    links.push({ name: 'Sale', href: '/shop?sale=true', isSale: true });
+    return links;
+  }, [rawCategories]);
 
   // Close dropdown on outside click
   useEffect(() => {
@@ -55,20 +108,23 @@ function Header() {
 
   // Auto-scroll announcements every 5 seconds
   useEffect(() => {
+    if (announcements.length <= 1) return;
     const timer = setInterval(() => {
-      setAnnouncementIndex((prevIndex) => (prevIndex + 1) % ANNOUNCEMENTS.length);
+      setAnnouncementIndex((prevIndex) => (prevIndex + 1) % announcements.length);
     }, 5000);
     return () => clearInterval(timer);
-  }, []);
+  }, [announcements.length]);
 
   const prevAnnouncement = () => {
+    if (announcements.length === 0) return;
     setAnnouncementIndex((prevIndex) => 
-      prevIndex === 0 ? ANNOUNCEMENTS.length - 1 : prevIndex - 1
+      prevIndex === 0 ? announcements.length - 1 : prevIndex - 1
     );
   };
 
   const nextAnnouncement = () => {
-    setAnnouncementIndex((prevIndex) => (prevIndex + 1) % ANNOUNCEMENTS.length);
+    if (announcements.length === 0) return;
+    setAnnouncementIndex((prevIndex) => (prevIndex + 1) % announcements.length);
   };
 
   // Detect scroll to style header
@@ -99,16 +155,6 @@ function Header() {
     navigate('/');
   };
 
-  const navLinks = [
-    { name: 'New In', href: '/shop', isSale: false },
-    { name: 'Clothing', href: '/shop', isSale: false },
-    { name: 'Dresses', href: '/category/dresses', isSale: false },
-    { name: 'Tops', href: '/category/tops', isSale: false },
-    { name: 'Bottoms', href: '/category/bottoms', isSale: false },
-    { name: 'Co-Ords', href: '/category/co-ords', isSale: false },
-    { name: 'Sale', href: '/shop', isSale: true },
-  ];
-
   return (
     <header className="w-full fixed top-0 left-0 z-50 font-sans">
       {/* Announcement Bar */}
@@ -122,7 +168,7 @@ function Header() {
         </button>
         
         <div className="flex-1 overflow-hidden relative h-full flex items-center justify-center">
-          {ANNOUNCEMENTS.map((announcement, index) => (
+          {announcements.map((announcement, index) => (
             <span
               key={index}
               className={`absolute text-[10px] sm:text-xs font-semibold tracking-[0.18em] transition-all duration-700 ease-in-out whitespace-nowrap ${
@@ -151,7 +197,7 @@ function Header() {
           ? 'py-3 shadow-md shadow-black/5 bg-white/95 backdrop-blur-md' 
           : 'py-5 bg-white'
       }`}>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
+        <div className="container mx-auto px-4 flex items-center justify-between">
           
           {/* Mobile: Hamburger Button */}
           <div className="flex lg:hidden">

@@ -24,27 +24,27 @@ const subscriberSchema = new mongoose.Schema({
 const settingsSchema = new mongoose.Schema({
   title: {
     type: String,
-    default: 'JOIN THE STYLE CLUB'
+    default: ''
   },
   subtitle: {
     type: String,
-    default: 'Get 10% OFF your first order and be the first to know about new arrivals & exclusive offers.'
+    default: ''
   },
   discountBadge: {
     type: String,
-    default: '10% OFF'
+    default: ''
   },
   buttonText: {
     type: String,
-    default: 'JOIN'
+    default: ''
   },
   modelImage: {
     type: String,
-    default: '/images/newsletter_model.jpg'
+    default: ''
   },
   bgColor: {
     type: String,
-    default: '#DFD7CD'
+    default: ''
   }
 }, {
   timestamps: true

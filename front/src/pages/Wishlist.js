@@ -27,7 +27,7 @@ function Wishlist() {
   };
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[750px] flex flex-col justify-between text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[750px] flex flex-col justify-between text-left">
       
       <div>
         {/* Breadcrumbs */}

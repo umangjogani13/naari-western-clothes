@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 import { 
   FiHeart, 
   FiGlobe, 
@@ -10,6 +11,22 @@ import {
 } from 'react-icons/fi';
 
 function About() {
+  const [aboutData, setAboutData] = useState(null);
+
+  useEffect(() => {
+    const fetchAbout = async () => {
+      try {
+        const res = await axiosClient.get('/about');
+        if (res && res.success) {
+          setAboutData(res);
+        }
+      } catch (err) {
+        console.warn('Failed to fetch about data:', err.message);
+      }
+    };
+    fetchAbout();
+  }, []);
+
   const scrollToStory = () => {
     const storySec = document.getElementById('our-story');
     if (storySec) {
@@ -17,35 +34,19 @@ function About() {
     }
   };
 
-  // Team profiles database
-  const team = [
-    {
-      name: "Aishwarya S.",
-      role: "Founder & CEO",
-      image: "/images/newsletter_model.jpg"
-    },
-    {
-      name: "Megha R.",
-      role: "Design Director",
-      image: "/images/cat_dresses.jpg"
-    },
-    {
-      name: "Ritika P.",
-      role: "Merchandise Head",
-      image: "/images/insta_3.jpg"
-    },
-    {
-      name: "Simran K.",
-      role: "Marketing Lead",
-      image: "/images/promo_look.jpg"
-    }
-  ];
+  const team = aboutData?.team || [];
+  const stats = aboutData?.stats || {
+    curatedStyles: '100+',
+    happyCustomers: '10K+',
+    citiesDelivered: '25+',
+    customerRating: '4.9/5'
+  };
 
   return (
     <div className="w-full font-sans bg-white select-none">
       
       {/* Container Wrapper for Content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="container mx-auto px-4 py-8">
         
         {/* Breadcrumbs */}
         <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -132,7 +133,7 @@ function About() {
 
       {/* Section 3: Statistics Bar (Full Width Banner panel, light pink/beige) */}
       <section className="w-full bg-[#EDE4DC]/40 py-12 md:py-16 mb-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 text-center">
+        <div className="container mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 text-center">
           
           {/* Stat 1: Curated Styles */}
           <div className="flex flex-col items-center">
@@ -143,7 +144,7 @@ function About() {
                 <path d="M7 21h10a1 1 0 0 0 1-1v-4a1 1 0 0 0-1-1H7a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1z"></path>
               </svg>
             </div>
-            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">2K+</span>
+            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">{stats.curatedStyles}</span>
             <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase mb-1">Styles</span>
             <span className="text-xs font-light text-gray-500">Curated with love</span>
           </div>
@@ -153,7 +154,7 @@ function About() {
             <div className="w-12 h-12 rounded-full border border-gray-400/40 flex items-center justify-center text-gray-700 mb-4 bg-white/30">
               <FiHeart className="w-5 h-5" />
             </div>
-            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">50K+</span>
+            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">{stats.happyCustomers}</span>
             <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase mb-1">Happy Customers</span>
             <span className="text-xs font-light text-gray-500">Thank you for trusting us</span>
           </div>
@@ -163,7 +164,7 @@ function About() {
             <div className="w-12 h-12 rounded-full border border-gray-400/40 flex items-center justify-center text-gray-700 mb-4 bg-white/30">
               <FiGlobe className="w-5 h-5" />
             </div>
-            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">20+</span>
+            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">{stats.citiesDelivered}</span>
             <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase mb-1">Cities Delivered</span>
             <span className="text-xs font-light text-gray-500">Across India</span>
           </div>
@@ -173,16 +174,16 @@ function About() {
             <div className="w-12 h-12 rounded-full border border-gray-400/40 flex items-center justify-center text-gray-700 mb-4 bg-white/30">
               <FiStar className="w-5 h-5" />
             </div>
-            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">4.8/5</span>
+            <span className="text-xl sm:text-2xl font-semibold text-gray-950 mb-1">{stats.customerRating}</span>
             <span className="text-[10px] font-bold tracking-widest text-gray-400 uppercase mb-1">Customer Rating</span>
-            <span className="text-xs font-light text-gray-500">From 10,000+ reviews</span>
+            <span className="text-xs font-light text-gray-500">From verified reviews</span>
           </div>
 
         </div>
       </section>
 
       {/* Container Wrapper for bottom content */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="container mx-auto px-4">
         
         {/* Section 4: Our Values */}
         <section className="mb-20 text-center">
@@ -261,37 +262,39 @@ function About() {
           </div>
         </section>
 
-        {/* Section 5: Our Team */}
-        <section className="mb-12 text-center">
-          <h2 className="font-serif text-2xl tracking-[0.2em] text-gray-950 uppercase mb-12">
-            Our Team
-          </h2>
+        {/* Section 5: Our Team (Rendered dynamically if team members exist) */}
+        {team && team.length > 0 && (
+          <section className="mb-12 text-center">
+            <h2 className="font-serif text-2xl tracking-[0.2em] text-gray-950 uppercase mb-12">
+              Our Team
+            </h2>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 gap-y-10">
-            {team.map(member => (
-              <div key={member.name} className="flex flex-col group relative rounded-sm overflow-hidden border border-gray-100/50 shadow-sm bg-gray-50">
-                {/* Profile Photo */}
-                <div className="aspect-[3/4] w-full overflow-hidden relative">
-                  <img 
-                    src={member.image} 
-                    alt={member.name} 
-                    className="w-full h-full object-cover object-center transform group-hover:scale-102 transition-transform duration-500 ease-out" 
-                  />
-                </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6 gap-y-10">
+              {team.map((member, idx) => (
+                <div key={member.name || idx} className="flex flex-col group relative rounded-sm overflow-hidden border border-gray-100/50 shadow-sm bg-gray-50">
+                  {/* Profile Photo */}
+                  <div className="aspect-[3/4] w-full overflow-hidden relative">
+                    <img 
+                      src={member.image || '/images/newsletter_model.jpg'} 
+                      alt={member.name} 
+                      className="w-full h-full object-cover object-center transform group-hover:scale-102 transition-transform duration-500 ease-out" 
+                    />
+                  </div>
 
-                {/* Overlaid details card at bottom */}
-                <div className="bg-white border-t border-gray-100 py-4 px-4 text-center">
-                  <h3 className="text-xs font-semibold tracking-wider text-gray-900 mb-1 uppercase">
-                    {member.name}
-                  </h3>
-                  <span className="text-[10px] text-rose-600 font-bold uppercase tracking-widest border-b border-rose-200 pb-0.5 inline-block cursor-pointer hover:text-rose-700 hover:border-rose-300 transition-colors">
-                    {member.role}
-                  </span>
+                  {/* Overlaid details card at bottom */}
+                  <div className="bg-white border-t border-gray-100 py-4 px-4 text-center">
+                    <h3 className="text-xs font-semibold tracking-wider text-gray-900 mb-1 uppercase">
+                      {member.name}
+                    </h3>
+                    <span className="text-[10px] text-rose-600 font-bold uppercase tracking-widest border-b border-rose-200 pb-0.5 inline-block cursor-pointer hover:text-rose-700 hover:border-rose-300 transition-colors">
+                      {member.role}
+                    </span>
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-        </section>
+              ))}
+            </div>
+          </section>
+        )}
 
       </div>
 

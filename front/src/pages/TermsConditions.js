@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 import { 
   FiGlobe, 
   FiTag, 
@@ -9,71 +10,51 @@ import {
   FiUser, 
   FiBookmark, 
   FiAlertTriangle, 
-  FiRefreshCw,
-  FiLock,
+  FiRefreshCw, 
+  FiLock, 
   FiHeart
 } from 'react-icons/fi';
 
-const TERMS_SECTIONS = [
-  {
-    number: "1",
-    title: "GENERAL",
-    description: "These terms and conditions govern your use of the Lavéra website and the purchase of any products from our store.",
-    icon: <FiGlobe className="w-5 h-5" />
-  },
-  {
-    number: "2",
-    title: "PRODUCTS & PRICING",
-    description: "We strive to display product colors and details as accurately as possible. However, we do not guarantee that your device's display of any color will be accurate. All prices are listed in INR and are subject to change without notice.",
-    icon: <FiTag className="w-5 h-5" />
-  },
-  {
-    number: "3",
-    title: "ORDERS & PAYMENT",
-    description: "By placing an order, you confirm that you are authorized to use the payment method provided. We reserve the right to refuse or cancel any order at our discretion.",
-    icon: <FiCreditCard className="w-5 h-5" />
-  },
-  {
-    number: "4",
-    title: "SHIPPING & DELIVERY",
-    description: "We will do our best to deliver your order within the estimated time frame. Delivery times may vary based on your location and unforeseen circumstances.",
-    icon: <FiTruck className="w-5 h-5" />
-  },
-  {
-    number: "5",
-    title: "RETURNS & REFUNDS",
-    description: "We offer a 7-day return policy. Items must be unused, unwashed and in original condition with tags intact. Please refer to our Refund Policy for more details.",
-    icon: <FiRotateCcw className="w-5 h-5" />
-  },
-  {
-    number: "6",
-    title: "USER ACCOUNT",
-    description: "You are responsible for maintaining the confidentiality of your account information and for all activities that occur under your account.",
-    icon: <FiUser className="w-5 h-5" />
-  },
-  {
-    number: "7",
-    title: "INTELLECTUAL PROPERTY",
-    description: "All content on this website, including text, graphics, logos, images and designs, is the property of Lavéra and is protected by copyright laws.",
-    icon: <FiBookmark className="w-5 h-5" />
-  },
-  {
-    number: "8",
-    title: "LIMITATION OF LIABILITY",
-    description: "Lavéra shall not be liable for any indirect, incidental or consequential damages arising from the use of our website or products.",
-    icon: <FiAlertTriangle className="w-5 h-5" />
-  },
-  {
-    number: "9",
-    title: "CHANGES TO TERMS",
-    description: "We reserve the right to update or modify these terms at any time. Changes will be effective once posted on this page.",
-    icon: <FiRefreshCw className="w-5 h-5" />
-  }
-];
-
 function TermsConditions() {
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    axiosClient.get('/settings').then(res => {
+      if (res && res.success && res.settings && isMounted) {
+        setSettings(res.settings);
+      }
+    }).catch(err => console.warn('[TermsConditions] Settings offline:', err.message))
+      .finally(() => { if (isMounted) setLoading(false); });
+    return () => { isMounted = false; };
+  }, []);
+
+  const storeName = settings?.storeName || 'Lavéra';
+  const supportEmail = settings?.supportEmail || 'hello@lavera.com';
+
+  const renderIcon = (iconName) => {
+    switch (iconName) {
+      case 'FiGlobe': return <FiGlobe className="w-5 h-5" />;
+      case 'FiTag': return <FiTag className="w-5 h-5" />;
+      case 'FiCreditCard': return <FiCreditCard className="w-5 h-5" />;
+      case 'FiTruck': return <FiTruck className="w-5 h-5" />;
+      case 'FiRotateCcw': return <FiRotateCcw className="w-5 h-5" />;
+      case 'FiUser': return <FiUser className="w-5 h-5" />;
+      case 'FiBookmark': return <FiBookmark className="w-5 h-5" />;
+      case 'FiAlertTriangle': return <FiAlertTriangle className="w-5 h-5" />;
+      case 'FiRefreshCw': return <FiRefreshCw className="w-5 h-5" />;
+      default: return <FiBookmark className="w-5 h-5" />;
+    }
+  };
+
+  const termsSections = (settings?.termsConditions || []).map(section => ({
+    ...section,
+    description: (section.description || '').replace(/{storeName}/g, storeName)
+  }));
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[900px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[900px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -110,36 +91,42 @@ function TermsConditions() {
 
       {/* Terms list sections */}
       <div className="max-w-3xl mx-auto my-16 space-y-10">
-        {TERMS_SECTIONS.map((section) => (
-          <div key={section.number} className="flex gap-5 items-start group">
-            
-            {/* Left Circular Outline Icon */}
-            <div className="w-11 h-11 rounded-full border border-gray-200/80 bg-[#FAF6F0] flex items-center justify-center text-gray-800 flex-shrink-0 transition-all duration-300 group-hover:scale-105 group-hover:border-[#C6A482] group-hover:bg-white">
-              {section.icon}
-            </div>
+        {loading ? (
+          <div className="py-12 text-center text-xs text-gray-400">Loading terms & conditions...</div>
+        ) : termsSections.length === 0 ? (
+          <div className="py-12 text-center text-xs text-gray-400">No terms & conditions available.</div>
+        ) : (
+          termsSections.map((section) => (
+            <div key={section.number} className="flex gap-5 items-start group">
+              
+              {/* Left Circular Outline Icon */}
+              <div className="w-11 h-11 rounded-full border border-gray-200/80 bg-[#FAF6F0] flex items-center justify-center text-gray-800 flex-shrink-0 transition-all duration-300 group-hover:scale-105 group-hover:border-[#C6A482] group-hover:bg-white">
+                {renderIcon(section.icon)}
+              </div>
 
-            {/* Right Text details */}
-            <div className="flex-1 text-left">
-              <h3 className="font-semibold text-[11px] sm:text-xs text-gray-950 uppercase tracking-widest mb-1.5 leading-none">
-                {section.number}. {section.title}
-              </h3>
-              <p className="text-[11px] sm:text-xs text-gray-500 font-light tracking-wide leading-relaxed">
-                {section.description}
-              </p>
-            </div>
+              {/* Right Text details */}
+              <div className="flex-1 text-left">
+                <h3 className="font-semibold text-[11px] sm:text-xs text-gray-950 uppercase tracking-widest mb-1.5 leading-none">
+                  {section.number}. {section.title}
+                </h3>
+                <p className="text-[11px] sm:text-xs text-gray-500 font-light tracking-wide leading-relaxed">
+                  {section.description}
+                </p>
+              </div>
 
-          </div>
-        ))}
+            </div>
+          ))
+        )}
 
         {/* Contact Note */}
         <div className="pt-8 text-center border-t border-gray-100">
           <p className="text-xs text-gray-400 font-light tracking-wide">
             If you have any questions, please contact us at{' '}
             <a 
-              href="mailto:hello@lavera.com" 
+              href={`mailto:${supportEmail}`} 
               className="text-gray-800 font-semibold hover:text-[#C6A482] transition-colors underline"
             >
-              hello@lavera.com
+              {supportEmail}
             </a>
           </p>
         </div>

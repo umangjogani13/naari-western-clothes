@@ -99,7 +99,7 @@ function Cart() {
   ];
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[750px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[750px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">

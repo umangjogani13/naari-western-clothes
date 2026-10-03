@@ -22,6 +22,9 @@ const customerController = require('../controllers/customerController');
 const dashboardController = require('../controllers/dashboardController');
 const notificationController = require('../controllers/notificationController');
 const offerController = require('../controllers/offerController');
+const settingsController = require('../controllers/settingsController');
+const faqController = require('../controllers/faqController');
+const aboutController = require('../controllers/aboutController');
 
 // ==========================================
 // 1. HEALTH CHECK
@@ -254,5 +257,24 @@ router.put('/offers/:id', offerController.updateOffer);
 router.delete('/offers/:id', offerController.deleteOffer);
 router.patch('/offers/:id/status', offerController.toggleOfferStatus);
 router.post('/offers/apply-to-catalog', offerController.applyOffersToCatalog);
+
+// ==========================================
+// 19. STORE SETTINGS & CONTACT ROUTES
+// ==========================================
+router.get('/settings', settingsController.getSettings);
+router.put('/settings', settingsController.updateSettings);
+
+// ==========================================
+// 20. FAQS ROUTES
+// ==========================================
+router.get('/faqs', faqController.getFaqs);
+router.post('/faqs', faqController.createFaq);
+router.put('/faqs/:id', faqController.updateFaq);
+router.delete('/faqs/:id', faqController.deleteFaq);
+
+// ==========================================
+// 21. ABOUT DATA ROUTE
+// ==========================================
+router.get('/about', aboutController.getAboutData);
 
 module.exports = router;

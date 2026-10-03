@@ -23,17 +23,17 @@ const bannerSchema = new mongoose.Schema({
   },
   link: {
     type: String,
-    default: '/shop',
+    default: '',
     trim: true
   },
   buttonText: {
     type: String,
-    default: 'EXPLORE NOW',
+    default: '',
     trim: true
   },
   bgColor: {
     type: String,
-    default: '#EAE3DB',
+    default: '',
     trim: true
   },
   placement: {

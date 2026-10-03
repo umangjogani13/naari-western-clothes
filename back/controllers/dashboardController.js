@@ -38,7 +38,7 @@ const dashboardController = {
         name: p.name,
         stock: p.stock,
         threshold: 10,
-        img: p.image || '/images/prod_dress.jpg'
+        img: p.image || ''
       }));
 
       // 6. Top selling categories (computed from active products)
@@ -54,7 +54,7 @@ const dashboardController = {
       const topSellingCategories = categories.slice(0, 5).map((cat, i) => {
         const key = (cat.name || '').toLowerCase();
         const data = catMap[key] || { count: 0, totalVal: 0 };
-        const pct = totalProductCount > 0 ? Math.round((data.count / totalProductCount) * 100) : 20;
+        const pct = totalProductCount > 0 ? Math.round((data.count / totalProductCount) * 100) : 0;
         return {
           name: cat.name,
           amount: `₹${(data.totalVal || 0).toLocaleString('en-IN')}`,

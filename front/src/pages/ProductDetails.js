@@ -208,7 +208,7 @@ function ProductDetails() {
 
   if (loading) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 font-sans animate-pulse">
+      <div className="container mx-auto px-4 py-16 font-sans animate-pulse">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12">
           <div className="lg:col-span-7 aspect-[3/4] bg-gray-100 rounded-sm" />
           <div className="lg:col-span-5 space-y-5">
@@ -224,7 +224,7 @@ function ProductDetails() {
 
   if (!product) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 text-center font-sans">
+      <div className="container mx-auto px-4 py-20 text-center font-sans">
         <div className="max-w-md mx-auto space-y-4">
           <span className="text-xs uppercase font-bold tracking-[0.25em] text-[#8C6239] block">
             Item Unavailable
@@ -249,7 +249,7 @@ function ProductDetails() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans">
+    <div className="container mx-auto px-4 py-8 select-none font-sans">
       
       {/* Toast Notification for Add to Bag */}
       {addedAlert && (

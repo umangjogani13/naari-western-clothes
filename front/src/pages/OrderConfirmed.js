@@ -1,18 +1,19 @@
-import React, { useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
+import axiosClient from '../api/axiosClient';
 import { fetchProducts } from '../store/slices/productSlice';
 import { toggleWishlist } from '../store/slices/wishlistSlice';
 import { 
   FiCheck, 
   FiMail, 
   FiHeart, 
-  FiShoppingBag,
-  FiTruck,
-  FiRotateCcw,
-  FiLock,
-  FiMapPin,
-  FiPackage,
+  FiShoppingBag, 
+  FiTruck, 
+  FiRotateCcw, 
+  FiLock, 
+  FiMapPin, 
+  FiPackage, 
   FiExternalLink
 } from 'react-icons/fi';
 import { FaHeart } from 'react-icons/fa';
@@ -20,6 +21,17 @@ import { FaHeart } from 'react-icons/fa';
 function OrderConfirmed() {
   const location = useLocation();
   const dispatch = useDispatch();
+  const [settings, setSettings] = useState(null);
+
+  useEffect(() => {
+    let isMounted = true;
+    axiosClient.get('/settings').then(res => {
+      if (res && res.success && res.settings && isMounted) {
+        setSettings(res.settings);
+      }
+    }).catch(err => console.warn('[OrderConfirmed] Settings offline:', err.message));
+    return () => { isMounted = false; };
+  }, []);
 
   // Retrieve placed order from location state or latest order in Redux
   const locationOrder = location.state?.order;
@@ -48,7 +60,7 @@ function OrderConfirmed() {
   // If no order data is available at all
   if (!order) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 font-sans min-h-[600px] flex flex-col items-center justify-center text-center">
+      <div className="container mx-auto px-4 py-16 font-sans min-h-[600px] flex flex-col items-center justify-center text-center">
         <div className="w-16 h-16 rounded-full bg-[#FAF6F0] flex items-center justify-center text-[#C6A482] mx-auto mb-5 border border-[#ECD9CB]">
           <FiShoppingBag className="w-7 h-7" />
         </div>
@@ -88,7 +100,7 @@ function OrderConfirmed() {
   const rawTotal = order.total !== undefined ? order.total : (order.rawAmount || 0);
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[900px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[900px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -377,7 +389,7 @@ function OrderConfirmed() {
           <FiHeart className="w-5 h-5 text-gray-800 transition-transform duration-300 group-hover:scale-110 group-hover:text-rose-600" />
           <div>
             <h4 className="text-[10px] font-bold uppercase tracking-widest text-gray-900">Dedicated Support</h4>
-            <p className="text-[9px] text-gray-400 font-light mt-0.5">support@naari.in</p>
+            <p className="text-[9px] text-gray-400 font-light mt-0.5">{settings?.supportEmail || 'hello@lavera.com'}</p>
           </div>
         </div>
       </div>

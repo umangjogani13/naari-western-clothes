@@ -1,26 +1,17 @@
 const { NewsletterSubscriber, NewsletterSettings } = require('../models/newsletterModel');
 
-const DEFAULT_SETTINGS = {
-  title: 'JOIN THE STYLE CLUB',
-  subtitle: 'Get 10% OFF your first order and be the first to know about new arrivals & exclusive offers.',
-  discountBadge: '10% OFF',
-  buttonText: 'JOIN',
-  modelImage: '/images/newsletter_model.jpg',
-  bgColor: '#DFD7CD'
-};
-
 const newsletterController = {
   // GET /api/newsletter/settings (Public - banner details)
   getSettings: async (req, res) => {
     try {
       let settings = await NewsletterSettings.findOne().lean();
       if (!settings) {
-        settings = await NewsletterSettings.create(DEFAULT_SETTINGS);
+        settings = await NewsletterSettings.create({});
       }
       res.json({ success: true, settings });
     } catch (error) {
       console.error('[Newsletter getSettings error]:', error.message);
-      res.json({ success: true, settings: DEFAULT_SETTINGS });
+      res.status(500).json({ success: false, message: 'Failed to fetch newsletter settings' });
     }
   },
 

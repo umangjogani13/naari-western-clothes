@@ -33,7 +33,7 @@ function ShopByCategory() {
   }
 
   return (
-    <section id="categories" className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 relative group/section select-none">
+    <section id="categories" className="container mx-auto px-4 py-16 relative group/section select-none">
       {/* Header */}
       <div className="flex justify-between items-end mb-8 sm:mb-10">
         <h2 className="text-lg sm:text-2xl font-serif font-medium tracking-[0.2em] text-gray-950 uppercase">

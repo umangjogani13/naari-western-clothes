@@ -1,5 +1,6 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import axiosClient from '../api/axiosClient';
 import { 
   FiClock, 
   FiTruck, 
@@ -13,48 +14,46 @@ import {
   FiHeart
 } from 'react-icons/fi';
 
-const SHIPPING_POINTS = [
-  {
-    number: "1",
-    title: "PROCESSING TIME",
-    description: "Orders are processed within 1-2 business days (excluding weekends and holidays).",
-    icon: <FiClock className="w-5 h-5" />
-  },
-  {
-    number: "2",
-    title: "SHIPPING TIME",
-    description: "Domestic orders are typically delivered within 3-7 business days, depending on your location.",
-    icon: <FiTruck className="w-5 h-5" />
-  },
-  {
-    number: "3",
-    title: "SHIPPING AREAS",
-    description: "We currently ship across all major cities and towns in India. Remote areas may take a little longer.",
-    icon: <FiMapPin className="w-5 h-5" />
-  },
-  {
-    number: "4",
-    title: "SHIPPING CHARGES",
-    description: "Free shipping on all orders above ₹999. For orders below ₹999, a flat shipping fee of ₹99 will be applied.",
-    icon: <FiTag className="w-5 h-5" />
-  },
-  {
-    number: "5",
-    title: "ORDER TRACKING",
-    description: "Once your order is shipped, you will receive an email/SMS with your tracking details.",
-    icon: <FiPackage className="w-5 h-5" />
-  },
-  {
-    number: "6",
-    title: "DELAYS",
-    description: "While we ensure timely delivery, delays may occur due to unforeseen circumstances or courier issues.",
-    icon: <FiInfo className="w-5 h-5" />
-  }
-];
-
 function ShippingPolicy() {
+  const [settings, setSettings] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    let isMounted = true;
+    axiosClient.get('/settings').then(res => {
+      if (res && res.success && res.settings && isMounted) {
+        setSettings(res.settings);
+      }
+    }).catch(err => console.warn('[ShippingPolicy] Settings offline:', err.message))
+      .finally(() => { if (isMounted) setLoading(false); });
+    return () => { isMounted = false; };
+  }, []);
+
+  const domesticRule = settings?.shippingRules?.find(r => r.region?.toLowerCase().includes('domestic')) || settings?.shippingRules?.[1];
+  const freeThreshold = domesticRule?.minFreeLimit ? `₹${domesticRule.minFreeLimit}` : '₹999';
+  const standardFee = domesticRule?.standard || '₹50';
+
+  const renderIcon = (iconName) => {
+    switch (iconName) {
+      case 'FiClock': return <FiClock className="w-5 h-5" />;
+      case 'FiTruck': return <FiTruck className="w-5 h-5" />;
+      case 'FiMapPin': return <FiMapPin className="w-5 h-5" />;
+      case 'FiTag': return <FiTag className="w-5 h-5" />;
+      case 'FiPackage': return <FiPackage className="w-5 h-5" />;
+      case 'FiInfo': return <FiInfo className="w-5 h-5" />;
+      default: return <FiPackage className="w-5 h-5" />;
+    }
+  };
+
+  const shippingPoints = (settings?.shippingPolicy || []).map(point => ({
+    ...point,
+    description: (point.description || '')
+      .replace('{freeThreshold}', freeThreshold)
+      .replace('{standardFee}', standardFee)
+  }));
+
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[900px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[900px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -91,28 +90,34 @@ function ShippingPolicy() {
 
       {/* Shipping points grid (2-column layout matching mockup) */}
       <div className="max-w-4xl mx-auto my-16">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
-          {SHIPPING_POINTS.map((point) => (
-            <div key={point.number} className="flex gap-5 items-start group text-left">
-              
-              {/* Left Circular Outline Icon */}
-              <div className="w-11 h-11 rounded-full border border-gray-200/80 bg-[#FAF6F0] flex items-center justify-center text-gray-800 flex-shrink-0 transition-all duration-300 group-hover:scale-105 group-hover:border-[#C6A482] group-hover:bg-white">
-                {point.icon}
-              </div>
+        {loading ? (
+          <div className="py-12 text-center text-xs text-gray-400">Loading shipping policy...</div>
+        ) : shippingPoints.length === 0 ? (
+          <div className="py-12 text-center text-xs text-gray-400">No shipping policy details available.</div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10">
+            {shippingPoints.map((point) => (
+              <div key={point.number} className="flex gap-5 items-start group text-left">
+                
+                {/* Left Circular Outline Icon */}
+                <div className="w-11 h-11 rounded-full border border-gray-200/80 bg-[#FAF6F0] flex items-center justify-center text-gray-800 flex-shrink-0 transition-all duration-300 group-hover:scale-105 group-hover:border-[#C6A482] group-hover:bg-white">
+                  {renderIcon(point.icon)}
+                </div>
 
-              {/* Right Text details */}
-              <div className="flex-1">
-                <h3 className="font-semibold text-[11px] sm:text-xs text-gray-950 uppercase tracking-widest mb-1.5 leading-none">
-                  {point.number}. {point.title}
-                </h3>
-                <p className="text-[11px] sm:text-xs text-gray-500 font-light tracking-wide leading-relaxed">
-                  {point.description}
-                </p>
-              </div>
+                {/* Right Text details */}
+                <div className="flex-1">
+                  <h3 className="font-semibold text-[11px] sm:text-xs text-gray-950 uppercase tracking-widest mb-1.5 leading-none">
+                    {point.number}. {point.title}
+                  </h3>
+                  <p className="text-[11px] sm:text-xs text-gray-500 font-light tracking-wide leading-relaxed">
+                    {point.description}
+                  </p>
+                </div>
 
-            </div>
-          ))}
-        </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Important Note Callout Banner Widget */}
@@ -145,7 +150,7 @@ function ShippingPolicy() {
           <FiTruck className="w-5 h-5 text-gray-800 transition-transform duration-300 group-hover:scale-110 group-hover:text-rose-600" />
           <div>
             <h4 className="text-[10px] font-bold uppercase tracking-widest text-gray-900">Free Shipping</h4>
-            <p className="text-[9px] text-gray-400 font-light mt-0.5">On orders above ₹999</p>
+            <p className="text-[9px] text-gray-400 font-light mt-0.5">On orders above {freeThreshold}</p>
           </div>
         </div>
         <div className="flex flex-col items-center gap-2 group cursor-default">

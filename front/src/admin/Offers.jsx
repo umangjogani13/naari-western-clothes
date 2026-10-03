@@ -258,38 +258,48 @@ const Offers = () => {
     return Array.isArray(categoriesData) ? categoriesData.map(c => c.name || c) : [];
   }, [categoriesData]);
 
-  // Live calculation preview in modal for a mock ₹2,499 product
+  // Live calculation preview using real database product
+  const sampleProduct = useMemo(() => {
+    return Array.isArray(productsData) && productsData.length > 0
+      ? productsData.find(p => p.price > 0) || productsData[0]
+      : null;
+  }, [productsData]);
+
   const previewCalculation = useMemo(() => {
-    const mockPrice = 2499;
+    const basePrice = sampleProduct?.price || 1999;
     const val = Number(discountValue) || 0;
     const minP = Number(minPurchaseAmount) || 0;
     const maxD = Number(maxDiscountAmount) || 0;
 
-    if (mockPrice < minP) {
+    if (basePrice < minP) {
       return {
         qualifies: false,
         reason: `Requires minimum ₹${minP.toLocaleString('en-IN')}`,
-        finalPrice: mockPrice,
-        savings: 0
+        finalPrice: basePrice,
+        savings: 0,
+        sampleName: sampleProduct?.name || 'Catalog Item',
+        samplePrice: basePrice
       };
     }
 
     let disc = 0;
     if (discountType === 'percentage') {
-      disc = (mockPrice * val) / 100;
+      disc = (basePrice * val) / 100;
       if (maxD > 0 && disc > maxD) disc = maxD;
     } else {
-      disc = Math.min(mockPrice, val);
+      disc = Math.min(basePrice, val);
     }
     disc = Math.round(disc);
 
     return {
       qualifies: true,
       savings: disc,
-      finalPrice: Math.max(0, mockPrice - disc),
-      percent: Math.round((disc / mockPrice) * 100)
+      finalPrice: Math.max(0, basePrice - disc),
+      percent: Math.round((disc / basePrice) * 100),
+      sampleName: sampleProduct?.name || 'Catalog Item',
+      samplePrice: basePrice
     };
-  }, [discountType, discountValue, minPurchaseAmount, maxDiscountAmount]);
+  }, [sampleProduct, discountType, discountValue, minPurchaseAmount, maxDiscountAmount]);
 
   return (
     <div className="space-y-8 font-sans">
@@ -916,7 +926,9 @@ const Offers = () => {
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#8C6239] flex items-center gap-1">
                     <FiInfo size={12} /> Live Shopper Preview
                   </span>
-                  <span className="text-[10px] text-gray-500">Sample item: ₹2,499</span>
+                  <span className="text-[10px] text-gray-500 truncate max-w-[200px]">
+                    {previewCalculation.sampleName}: ₹{previewCalculation.samplePrice?.toLocaleString('en-IN')}
+                  </span>
                 </div>
 
                 <div className="flex items-center justify-between bg-white p-3 rounded-lg border border-[#EAE3DC]">

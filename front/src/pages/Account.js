@@ -155,7 +155,7 @@ function Account() {
 
   if (authLoading && !user) {
     return (
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 min-h-[600px] flex items-center justify-center font-sans text-gray-500 text-xs tracking-wider uppercase font-semibold">
+      <div className="container mx-auto px-4 py-8 min-h-[600px] flex items-center justify-center font-sans text-gray-500 text-xs tracking-wider uppercase font-semibold">
         <div className="flex flex-col items-center gap-3">
           <div className="w-8 h-8 border-2 border-[#C6A482] border-t-transparent rounded-full animate-spin"></div>
           <span>Loading Account...</span>
@@ -168,7 +168,7 @@ function Account() {
   const activeError = localError || authError;
 
   return (
-    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 select-none font-sans min-h-[900px] text-left">
+    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[900px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -504,12 +504,27 @@ function Account() {
               <h2 className="font-serif text-[15px] font-normal text-gray-950 uppercase tracking-[0.2em] mb-4">
                 Saved Addresses
               </h2>
-              <div className="border border-gray-200 rounded-sm p-4 bg-white text-xs space-y-1">
-                <span className="font-bold text-gray-900 uppercase tracking-wider text-[10px] block">Primary Address</span>
-                <p className="font-medium text-gray-800">{profile.firstName} {profile.lastName}</p>
-                <p className="text-gray-500">{profile.phone}</p>
-                <p className="text-gray-500">India</p>
-              </div>
+              {userOrders.length > 0 && userOrders[0]?.shippingAddress ? (
+                <div className="space-y-3">
+                  {userOrders.slice(0, 3).map((ord, idx) => (
+                    <div key={idx} className="border border-gray-200 rounded-sm p-4 bg-white text-xs space-y-1">
+                      <span className="font-bold text-gray-900 uppercase tracking-wider text-[10px] block">
+                        {idx === 0 ? 'Primary Address (Latest Order)' : `Address (Order #${ord.orderNumber || ord.id})`}
+                      </span>
+                      <p className="font-medium text-gray-800">{ord.name || `${profile.firstName} ${profile.lastName}`}</p>
+                      <p className="text-gray-600">{typeof ord.shippingAddress === 'string' ? ord.shippingAddress : (ord.address || 'Address provided on checkout')}</p>
+                      {ord.phone && <p className="text-gray-500">{ord.phone}</p>}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <div className="border border-gray-200 rounded-sm p-4 bg-white text-xs space-y-1">
+                  <span className="font-bold text-gray-900 uppercase tracking-wider text-[10px] block">Primary Contact</span>
+                  <p className="font-medium text-gray-800">{profile.firstName} {profile.lastName}</p>
+                  <p className="text-gray-500">{profile.phone || 'No phone added yet'}</p>
+                  <p className="text-gray-400 text-[11px] mt-2">Your delivery addresses will automatically be recorded and saved here when you place orders.</p>
+                </div>
+              )}
             </div>
           )}
 

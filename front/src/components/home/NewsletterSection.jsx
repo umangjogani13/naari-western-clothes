@@ -7,14 +7,7 @@ function NewsletterSection() {
   const [feedbackMsg, setFeedbackMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
-  const [settings, setSettings] = useState({
-    title: 'JOIN THE STYLE CLUB',
-    subtitle: 'Get 10% OFF your first order and be the first to know about new arrivals & exclusive offers.',
-    discountBadge: '10% OFF',
-    buttonText: 'JOIN',
-    modelImage: '/images/newsletter_model.jpg',
-    bgColor: '#DFD7CD'
-  });
+  const [settings, setSettings] = useState(null);
 
   useEffect(() => {
     const fetchSettings = async () => {
@@ -24,11 +17,15 @@ function NewsletterSection() {
           setSettings(res.settings);
         }
       } catch (err) {
-        console.warn('Newsletter settings API offline, using fallback.');
+        console.warn('Newsletter settings API error:', err.message);
       }
     };
     fetchSettings();
   }, []);
+
+  if (!settings) {
+    return null;
+  }
 
   const handleSubscribe = async (e) => {
     e.preventDefault();
@@ -64,7 +61,7 @@ function NewsletterSection() {
   };
 
   return (
-    <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 mb-16">
+    <section className="container mx-auto px-4 py-8 mb-16">
       <div 
         className="rounded-sm overflow-hidden flex flex-col md:flex-row items-center h-auto md:h-[240px] relative px-6 py-8 md:py-0 transition-colors duration-500"
         style={{ backgroundColor: settings.bgColor || '#DFD7CD' }}
