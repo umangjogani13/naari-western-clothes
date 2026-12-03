@@ -184,7 +184,7 @@ function Account() {
         <div className="lg:col-span-3 space-y-6">
           
           {/* Headshot profile card */}
-          <div className="bg-[#fbfbfb] border border-gray-100 p-5 rounded-sm flex items-center gap-4">
+          <div className="bg-[#fbfbfb] border border-gray-100 p-4 rounded-sm flex items-center gap-4">
             <div className="w-14 h-14 rounded-full overflow-hidden border border-gray-200 bg-gray-50 flex items-center justify-center text-lg font-bold text-[#B07E5D] bg-[#F5ECE1]">
               {profile.firstName ? profile.firstName.charAt(0).toUpperCase() : 'U'}
             </div>
@@ -277,7 +277,7 @@ function Account() {
 
           {/* TAB 1: Profile Tab */}
           {(activeTab === 'profile' || activeTab === 'settings') && (
-            <div className="bg-[#fbfbfb] border border-gray-100 p-6 sm:p-8 rounded-sm">
+            <div className="bg-[#fbfbfb] border border-gray-100 p-4 rounded-sm">
               <h2 className="font-serif text-[15px] font-normal text-gray-950 uppercase tracking-[0.2em] mb-1">
                 My Profile
               </h2>
@@ -414,7 +414,7 @@ function Account() {
 
           {/* TAB 2: Orders Tab */}
           {(activeTab === 'orders' || activeTab === 'profile') && (
-            <div className="bg-[#fbfbfb] border border-gray-100 p-6 sm:p-8 rounded-sm">
+            <div className="bg-[#fbfbfb] border border-gray-100 p-4 rounded-sm">
               <div className="flex justify-between items-center mb-6 pb-2.5 border-b border-gray-200/50">
                 <h2 className="font-serif text-[15px] font-normal text-gray-950 uppercase tracking-[0.2em]">
                   My Orders ({userOrders.length})
@@ -485,7 +485,7 @@ function Account() {
 
           {/* TAB 3: Wishlist Tab */}
           {activeTab === 'wishlist' && (
-            <div className="bg-[#fbfbfb] border border-gray-100 p-6 sm:p-8 rounded-sm text-center py-12">
+            <div className="bg-[#fbfbfb] border border-gray-100 p-4 rounded-sm text-center py-12">
               <FiHeart className="w-10 h-10 text-gray-300 mx-auto mb-3" />
               <p className="text-xs text-gray-600 font-medium">Your Wishlist</p>
               <p className="text-[11px] text-gray-400 mt-1 mb-5">Save items you love to your wishlist and revisit them anytime.</p>
@@ -500,7 +500,7 @@ function Account() {
 
           {/* TAB 4: Addresses Tab */}
           {activeTab === 'addresses' && (
-            <div className="bg-[#fbfbfb] border border-gray-100 p-6 sm:p-8 rounded-sm">
+            <div className="bg-[#fbfbfb] border border-gray-100 p-4 rounded-sm">
               <h2 className="font-serif text-[15px] font-normal text-gray-950 uppercase tracking-[0.2em] mb-4">
                 Saved Addresses
               </h2>
@@ -530,7 +530,7 @@ function Account() {
 
           {/* TAB 5: Payment Methods */}
           {activeTab === 'payments' && (
-            <div className="bg-[#fbfbfb] border border-gray-100 p-6 sm:p-8 rounded-sm text-center py-12">
+            <div className="bg-[#fbfbfb] border border-gray-100 p-4 rounded-sm text-center py-12">
               <FiCreditCard className="w-10 h-10 text-gray-300 mx-auto mb-3" />
               <p className="text-xs text-gray-600 font-medium">Payment Methods</p>
               <p className="text-[11px] text-gray-400 mt-1">UPI, NetBanking, Credit/Debit Cards, and Cash on Delivery are accepted securely during checkout.</p>

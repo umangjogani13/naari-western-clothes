@@ -192,7 +192,7 @@ function Header() {
       </div>
 
       {/* Main Navbar */}
-      <nav className={`w-full bg-white transition-all duration-300 border-b border-gray-100 ${
+      <nav className={`w-full bg-white transition-all duration-300 ${
         isScrolled 
           ? 'py-3 shadow-md shadow-black/5 bg-white/95 backdrop-blur-md' 
           : 'py-5 bg-white'

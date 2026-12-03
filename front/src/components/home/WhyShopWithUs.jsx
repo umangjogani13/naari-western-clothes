@@ -53,14 +53,14 @@ function WhyShopWithUs() {
   };
 
   return (
-    <section className="bg-white py-8">
+    <section className="bg-white md:py-8 py-4">
       <div className="container mx-auto px-4">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
           
           {/* Left Content Column */}
           <div className="flex flex-col text-left space-y-6 md:pr-8">
             <div>
-              <h2 className="text-xl sm:text-3xl font-serif font-normal tracking-[0.18em] text-gray-950 uppercase mb-2">
+              <h2 className="text-lg sm:text-3xl font-serif font-normal sm:tracking-[0.2em] tracking-[0.1rem] text-gray-950 uppercase mb-2">
                 {data.heading}
               </h2>
               {data.subheading && (
@@ -71,7 +71,7 @@ function WhyShopWithUs() {
             </div>
 
             {/* Stacked features */}
-            <div className="space-y-6 pt-4">
+            <div className="space-y-6">
               {data.features.map((feature, idx) => (
                 <div key={feature._id || idx} className="flex items-start space-x-4">
                   <div 

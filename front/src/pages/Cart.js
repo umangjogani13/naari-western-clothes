@@ -99,7 +99,7 @@ function Cart() {
   ];
 
   return (
-    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[750px] text-left">
+    <div className="container mx-auto px-4 sm:py-6 py-4 select-none font-sans min-h-[750px] text-left">
       
       {/* Breadcrumbs */}
       <nav className="text-xs text-gray-400 font-light mb-8 flex items-center gap-2.5 uppercase tracking-widest text-left">
@@ -131,7 +131,7 @@ function Cart() {
         /* Active Cart Layout */
         <div>
           {/* Header Row */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-200">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-gray-200">
             <div>
               <h1 className="font-serif text-2xl sm:text-3xl font-normal text-gray-950 uppercase tracking-[0.18em]">
                 Shopping Bag ({cartItems.reduce((acc, it) => acc + (it.quantity || 1), 0)})
@@ -148,10 +148,10 @@ function Cart() {
             </button>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mt-8 items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mt-4 items-start">
             
             {/* Left Column: Cart Items List (8 cols) */}
-            <div className="lg:col-span-8 space-y-6">
+            <div className="lg:col-span-8">
               
               {/* Table header for desktop */}
               <div className="hidden md:grid grid-cols-12 text-[10px] font-bold uppercase tracking-widest text-gray-400 pb-3 border-b border-gray-100">
@@ -285,7 +285,7 @@ function Cart() {
             </div>
 
             {/* Right Column: Order Summary & Coupon (4 cols) */}
-            <div className="lg:col-span-4 bg-[#FAF6F0] p-6 sm:p-8 rounded-sm space-y-6 text-left border border-gray-100">
+            <div className="lg:col-span-4 bg-[#FAF6F0] p-4 rounded-sm space-y-6 text-left border border-gray-100">
               <h2 className="font-serif text-lg font-normal text-gray-950 uppercase tracking-[0.18em] pb-3 border-b border-gray-200">
                 Order Summary
               </h2>

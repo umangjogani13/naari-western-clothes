@@ -27,7 +27,7 @@ function Wishlist() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-8 select-none font-sans min-h-[750px] flex flex-col justify-between text-left">
+    <div className="container mx-auto px-4 md:py-8 py-4 select-none font-sans flex flex-col justify-between text-left">
       
       <div>
         {/* Breadcrumbs */}
@@ -52,14 +52,14 @@ function Wishlist() {
 
         {wishlistItems.length === 0 ? (
           /* Empty Wishlist State */
-          <div className="py-24 text-center animate-fade-in max-w-md mx-auto">
+          <div className="sm:py-16 text-center animate-fade-in max-w-md mx-auto">
             <div className="w-20 h-20 rounded-full bg-gray-50 flex items-center justify-center text-gray-400 mx-auto mb-6 border border-gray-100">
               <FiHeart className="w-9 h-9" />
             </div>
-            <h2 className="font-serif text-2xl font-normal text-gray-950 uppercase tracking-widest mb-2">
+            <h2 className="font-serif sm:text-2xl text-lg font-normal text-gray-950 uppercase tracking-widest mb-2">
               Your Wishlist is Empty
             </h2>
-            <p className="text-xs text-gray-500 font-light tracking-wide mb-8 leading-relaxed">
+            <p className="text-xs text-gray-500 font-light tracking-wide mb-6 leading-relaxed">
               Explore our contemporary western collection and save pieces you adore for later.
             </p>
             <Link
@@ -92,12 +92,13 @@ function Wishlist() {
             </div>
 
             {/* Grid of Wishlist Products */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-6 sm:gap-8">
+            <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2 sm:gap-4">
               {wishlistItems.map((item) => (
                 <div 
                   key={item._id || item.id} 
                   className="group flex flex-col justify-between bg-white border border-gray-100 rounded-sm overflow-hidden p-3 relative hover:shadow-lg transition-all duration-300"
                 >
+                  
                   {/* Remove Button */}
                   <button
                     type="button"

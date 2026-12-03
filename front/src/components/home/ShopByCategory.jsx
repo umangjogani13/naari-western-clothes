@@ -33,10 +33,10 @@ function ShopByCategory() {
   }
 
   return (
-    <section id="categories" className="container mx-auto px-4 py-8 relative group/section select-none">
+    <section id="categories" className="container mx-auto px-4 md:py-8 py-4 relative group/section select-none">
       {/* Header */}
-      <div className="flex justify-between items-end mb-6">
-        <h2 className="text-lg sm:text-2xl font-serif font-medium tracking-[0.2em] text-gray-950 uppercase">
+      <div className="flex flex-wrap gap-2 justify-between items-center mb-4">
+        <h2 className="text-md sm:text-2xl font-serif font-medium sm:tracking-[0.2em] tracking-[0.1rem] text-gray-950 uppercase">
           SHOP BY CATEGORY
         </h2>
         <Link 
@@ -69,7 +69,7 @@ function ShopByCategory() {
         {/* Category List */}
         <div 
           ref={categoryRef}
-          className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory pb-4"
+          className="flex gap-4 sm:gap-6 overflow-x-auto scrollbar-none snap-x snap-mandatory"
         >
           {categoryList.map((cat, i) => {
             const targetUrl = cat.link || `/category/${cat.slug || cat.name.toLowerCase()}`;

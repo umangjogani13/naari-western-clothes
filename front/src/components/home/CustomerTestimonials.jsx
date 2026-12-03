@@ -23,17 +23,17 @@ function CustomerTestimonials() {
   const pageCount = Math.max(1, Math.ceil(reviews.length / 3));
 
   return (
-    <section className="bg-white py-8">
+    <section className="bg-white md:py-8 py-4">
       <div className="container mx-auto px-4 text-center">
         
         {/* Header */}
-        <div className="flex justify-between items-end mb-6">
-          <h2 className="text-lg sm:text-2xl font-serif font-medium tracking-[0.2em] text-gray-950 uppercase">
+        <div className="flex flex-wrap gap-2 justify-between items-center mb-4">
+          <h2 className="text-md sm:text-2xl font-serif font-medium sm:tracking-[0.2em] tracking-[0.1rem] text-gray-950 uppercase">
             WHAT OUR CUSTOMERS SAY
           </h2>
           <a 
             href="#testimonials" 
-            className="text-[10px] sm:text-xs font-bold uppercase tracking-[0.2em] text-gray-900 hover:text-rose-600 transition-colors border-b border-black hover:border-rose-600 pb-0.5"
+            className="text-[10px] sm:text-xs font-bold uppercase sm:tracking-[0.2em] tracking-[0.1rem] text-gray-900 hover:text-rose-600 transition-colors border-b border-black hover:border-rose-600 pb-0.5"
           >
             VIEW ALL
           </a>
@@ -44,7 +44,7 @@ function CustomerTestimonials() {
           {displayItems.map((t, idx) => (
             <div 
               key={t._id || t.id || idx} 
-              className="bg-[#FBFBFA] border border-gray-100/50 p-6 sm:p-8 rounded-sm shadow-sm hover:-translate-y-1 transition-all duration-300 text-left flex flex-col justify-between min-h-[180px] sm:min-h-[200px]"
+              className="bg-[#FBFBFA] border border-gray-100/50 p-4 rounded-sm shadow-sm hover:-translate-y-1 transition-all duration-300 text-left flex flex-col justify-between min-h-[180px] sm:min-h-[200px]"
             >
               <div>
                 {/* Star Rating */}

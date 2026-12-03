@@ -36,16 +36,16 @@ function NewArrivals({ products = [], loading = false }) {
   };
 
   return (
-    <section id="new-arrivals" className="bg-[#ffffff] py-8 border-t border-gray-50 relative group/new">
+    <section id="new-arrivals" className="bg-[#ffffff] md:py-8 py-4 border-t border-gray-50 relative group/new">
       <div className="container mx-auto px-4">
         
         {/* Header */}
-        <div className="flex justify-between items-end mb-6">
+        <div className="flex flex-wrap gap-2 justify-between items-end mb-4">
           <div>
-            <span className="text-[10px] sm:text-xs uppercase font-bold tracking-[0.25em] text-[#8C6239] block mb-1">
+            <span className="text-[10px] sm:text-xs uppercase font-bold sm:tracking-[0.2em] tracking-[0.1rem] text-[#8C6239] block mb-1">
               Curated Just For You
             </span>
-            <h2 className="text-lg sm:text-2xl font-serif font-medium tracking-[0.2em] text-gray-950 uppercase">
+            <h2 className="text-md sm:text-2xl font-serif font-medium sm:tracking-[0.2em] tracking-[0.1rem] text-gray-950 uppercase">
               NEW ARRIVALS
             </h2>
           </div>
