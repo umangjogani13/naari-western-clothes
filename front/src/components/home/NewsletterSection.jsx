@@ -61,7 +61,7 @@ function NewsletterSection() {
   };
 
   return (
-    <section className="container mx-auto px-4 py-8 mb-16">
+    <section className="container mx-auto px-4 py-8">
       <div 
         className="rounded-sm overflow-hidden flex flex-col md:flex-row items-center h-auto md:h-[240px] relative px-6 py-8 md:py-0 transition-colors duration-500"
         style={{ backgroundColor: settings.bgColor || '#DFD7CD' }}

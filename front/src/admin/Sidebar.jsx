@@ -91,10 +91,10 @@ const Sidebar = ({ isOpen, setIsOpen }) => {
         }`}
       >
         {/* Sidebar Header (Branding) */}
-        <div className="flex items-center justify-between px-3 py-4 border-b border-[#EAE3DC]">
+        <div className="flex items-center justify-between px-4 sm:px-5 h-16 lg:h-20 min-h-[4rem] lg:min-h-[5rem] max-h-[4rem] lg:max-h-[5rem] shrink-0 border-b border-[#EAE3DC] box-border">
           <Link to="/admin" className="flex flex-col select-none" onClick={() => setIsOpen(false)}>
-            <span className="font-serif text-xl font-bold tracking-wider text-[#1A1A1A]">LAVÉRA</span>
-            <span className="font-sans text-[10px] tracking-[0.25em] font-semibold text-[#8C6239]/80 uppercase mt-0.5">Admin Panel</span>
+            <span className="font-serif text-xl font-bold tracking-wider text-[#1A1A1A] leading-tight">LAVÉRA</span>
+            <span className="font-sans text-[10px] tracking-[0.25em] font-semibold text-[#8C6239]/80 uppercase mt-0.5 leading-none">Admin Panel</span>
           </Link>
           <button 
             onClick={() => setIsOpen(false)}

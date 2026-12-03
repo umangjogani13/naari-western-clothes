@@ -94,7 +94,7 @@ function Contact() {
       </nav>
 
       {/* Main split information & Form (Desktop: 12 Columns split, Mobile: Stacked) */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start mb-20 text-left">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start text-left">
         
         {/* Left Column: Contact details (5 Columns) */}
         <div className="lg:col-span-5 space-y-8">
@@ -150,7 +150,7 @@ function Contact() {
         </div>
 
         {/* Right Column: Message Form (7 Columns) */}
-        <div className="lg:col-span-7 bg-[#fbfbfb] border border-gray-100 p-6 sm:p-10 rounded-sm shadow-sm relative">
+        <div className="lg:col-span-7 bg-[#fbfbfb] border border-gray-100 p-6 rounded-sm shadow-sm relative">
           <h2 className="font-serif text-[15px] font-normal text-gray-950 uppercase tracking-[0.2em] mb-8 pb-3 border-b border-gray-200/50">
             Send Us a Message
           </h2>
@@ -275,7 +275,7 @@ function Contact() {
       </div>
 
       {/* Section 2: Find Us Here (Interactive Mock Map & Details Card) */}
-      <section className="border-t border-gray-100 pt-16">
+      <section className="border-t border-gray-100">
         <h2 className="font-serif text-2xl tracking-[0.2em] text-gray-950 uppercase mb-10">
           Find Us Here
         </h2>

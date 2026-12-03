@@ -147,7 +147,7 @@ const Dashboard = () => {
   ];
 
   return (
-    <div className="space-y-4 select-none min-h-screen">
+    <div className="space-y-4 select-none min-h-full">
       
       {/* 1. Welcome Row */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">

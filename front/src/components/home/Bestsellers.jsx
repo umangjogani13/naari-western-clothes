@@ -17,11 +17,11 @@ function Bestsellers() {
   }
 
   return (
-    <section className="bg-white py-16 border-t border-gray-50">
+    <section className="bg-white py-8 border-t border-gray-50">
       <div className="container mx-auto px-4">
         
         {/* Header */}
-        <div className="flex justify-between items-end mb-10">
+        <div className="flex justify-between items-end mb-6">
           <div>
             <span className="text-[10px] sm:text-xs uppercase font-bold tracking-[0.25em] text-[#8C6239] block mb-1">
               Most Loved Styles

@@ -23,11 +23,11 @@ function CustomerTestimonials() {
   const pageCount = Math.max(1, Math.ceil(reviews.length / 3));
 
   return (
-    <section className="bg-white py-16 border-t border-gray-100">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <section className="bg-white py-8">
+      <div className="container mx-auto px-4 text-center">
         
         {/* Header */}
-        <div className="flex justify-between items-end mb-10">
+        <div className="flex justify-between items-end mb-6">
           <h2 className="text-lg sm:text-2xl font-serif font-medium tracking-[0.2em] text-gray-950 uppercase">
             WHAT OUR CUSTOMERS SAY
           </h2>

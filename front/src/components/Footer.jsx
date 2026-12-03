@@ -38,11 +38,11 @@ function Footer() {
   const workingHours = settings?.workingHours || 'Mon - Sat: 10AM - 7PM';
 
   return (
-    <footer className="w-full bg-[#f9f9f9] border-t border-gray-100 pt-16 pb-8 font-sans">
+    <footer className="w-full bg-[#f9f9f9] border-t border-gray-100 py-8 font-sans">
       <div className="container mx-auto px-4">
         
         {/* Footer Top Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 pb-12 border-b border-gray-200/60">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-12 border-b border-gray-200/60">
           
           {/* Brand Info (4 Columns on Desktop) */}
           <div className="lg:col-span-4 flex flex-col space-y-6">

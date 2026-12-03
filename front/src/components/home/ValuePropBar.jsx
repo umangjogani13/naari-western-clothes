@@ -34,7 +34,7 @@ function ValuePropBar() {
   };
 
   return (
-    <section className="bg-white border-b border-gray-100 py-8 sm:py-10">
+    <section className="py-8">
       <div className="container mx-auto px-4">
         <div className={`grid ${getGridColsClass()} gap-y-8 gap-x-4 sm:gap-6`}>
           {items.map((item, index) => {

@@ -68,8 +68,6 @@ function App() {
             </ProtectedRoute>
           } 
         />
-        <Route path="/login" element={<Login />} />
-        <Route path="/register" element={<Register />} />
         <Route path="/privacy" element={<PrivacyPolicy />} />
         <Route path="/terms" element={<TermsConditions />} />
         <Route path="/faqs" element={<Faqs />} />
@@ -78,6 +76,10 @@ function App() {
         <Route path="/checkout" element={<Checkout />} />
         <Route path="/order-confirmed" element={<OrderConfirmed />} />
       </Route>
+
+      {/* Auth Routes (Without Header & Footer) */}
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
 
       {/* Admin Login Route (Publicly accessible) */}
       <Route path="/admin/login" element={<AdminLogin />} />

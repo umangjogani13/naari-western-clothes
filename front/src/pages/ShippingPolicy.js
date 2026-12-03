@@ -121,7 +121,7 @@ function ShippingPolicy() {
       </div>
 
       {/* Important Note Callout Banner Widget */}
-      <div className="max-w-4xl mx-auto bg-[#FAF6F0] border border-gray-100/50 p-6 sm:p-8 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-6 my-16 text-left">
+      <div className="bg-[#FAF6F0] border border-gray-100/50 p-6 rounded-sm flex flex-col sm:flex-row items-center justify-between gap-6 text-left">
         <div className="flex items-center gap-4 text-left">
           <div className="w-12 h-12 rounded-full bg-white flex items-center justify-center text-gray-800 flex-shrink-0 shadow-sm">
             <FiAlertTriangle className="w-5 h-5 text-gray-700" />
@@ -145,7 +145,7 @@ function ShippingPolicy() {
       </div>
 
       {/* Bottom Trust Promises Banner Bar */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-10 border-t border-b border-gray-100/80 my-16 text-center bg-[#FAF6F0]/20 rounded-sm">
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-6 py-6 text-center rounded-sm">
         <div className="flex flex-col items-center gap-2 group cursor-default">
           <FiTruck className="w-5 h-5 text-gray-800 transition-transform duration-300 group-hover:scale-110 group-hover:text-rose-600" />
           <div>

@@ -23,7 +23,7 @@ function PromoBanners() {
         : 'grid-cols-1 md:grid-cols-3';
 
   return (
-    <section className="container mx-auto px-4 py-4 mb-8">
+    <section className="container mx-auto px-4 py-8">
       <div className={`grid ${gridColsClass} gap-6`}>
         {banners.map((banner, index) => (
           <div 

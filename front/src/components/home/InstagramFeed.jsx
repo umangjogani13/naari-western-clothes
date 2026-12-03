@@ -27,7 +27,7 @@ function InstagramFeed() {
   }
 
   return (
-    <section className="py-16 bg-white border-t border-gray-100 relative group/insta">
+    <section className="py-8 bg-white border-t border-gray-100 relative group/insta">
       <div className="container mx-auto px-4 text-center">
         
         <h3 className="text-sm font-bold tracking-[0.25em] text-gray-900 uppercase">

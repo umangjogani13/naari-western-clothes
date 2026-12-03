@@ -33,9 +33,9 @@ function ShopByCategory() {
   }
 
   return (
-    <section id="categories" className="container mx-auto px-4 py-16 relative group/section select-none">
+    <section id="categories" className="container mx-auto px-4 py-8 relative group/section select-none">
       {/* Header */}
-      <div className="flex justify-between items-end mb-8 sm:mb-10">
+      <div className="flex justify-between items-end mb-6">
         <h2 className="text-lg sm:text-2xl font-serif font-medium tracking-[0.2em] text-gray-950 uppercase">
           SHOP BY CATEGORY
         </h2>

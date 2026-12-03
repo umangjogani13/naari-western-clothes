@@ -90,7 +90,7 @@ function About() {
         </section>
 
         {/* Section 2: Our Story (Desktop 50:50 Split) */}
-        <section id="our-story" className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center mb-20 scroll-mt-28">
+        <section id="our-story" className="grid grid-cols-1 md:grid-cols-2 gap-8 md:gap-12 items-center mb-8 scroll-mt-28">
           
           {/* Left Image (Retail display interior) */}
           <div className="aspect-[4/3] sm:aspect-[16/10] md:aspect-square bg-gray-50 overflow-hidden rounded-sm border border-gray-100/50 shadow-sm relative">
@@ -132,8 +132,8 @@ function About() {
       </div>
 
       {/* Section 3: Statistics Bar (Full Width Banner panel, light pink/beige) */}
-      <section className="w-full bg-[#EDE4DC]/40 py-12 md:py-16 mb-20">
-        <div className="container mx-auto px-4 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 text-center">
+      <section className="w-full mb-8">
+        <div className="container mx-auto bg-[#EDE4DC]/40 px-4 py-8 grid grid-cols-2 md:grid-cols-4 gap-8 md:gap-4 text-center">
           
           {/* Stat 1: Curated Styles */}
           <div className="flex flex-col items-center">
